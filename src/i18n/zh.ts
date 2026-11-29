@@ -7,11 +7,13 @@ import type { Woerterbuch } from './de';
 import neu from './neu/zh';
 import rd from './rd/zh';
 import licht from './licht/zh';
+import otc from './otc/zh';
 
 const zh = {
   ...neu,
   rd,
   licht,
+  otc,
   name: '中文',
   locale: 'zh-CN',
 

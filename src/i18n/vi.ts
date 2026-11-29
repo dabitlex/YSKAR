@@ -7,11 +7,13 @@ import type { Woerterbuch } from './de';
 import neu from './neu/vi';
 import rd from './rd/vi';
 import licht from './licht/vi';
+import otc from './otc/vi';
 
 const vi = {
   ...neu,
   rd,
   licht,
+  otc,
   name: 'Tiếng Việt',
   locale: 'vi-VN',
 

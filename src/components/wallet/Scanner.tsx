@@ -7,6 +7,7 @@ import { telegramScan } from '@/lib/telegram/webapp';
 import { istTelegram } from '@/lib/native/plattform';
 import { Icon } from '@/components/ui/Primitives';
 import { useT } from '@/i18n';
+import { istAnmeldeCode, istOtcCode } from '@/lib/otc/auftrag';
 
 /**
  * QR-Code einer Adresse mit der Kamera lesen.
@@ -28,12 +29,18 @@ import { useT } from '@/i18n';
  * Ein Code aus "Empfangen -> Betrag anfordern" traegt zusaetzlich Betrag
  * und Notiz (lib/wallet/qr.ts). Beides wird mit uebergeben -- als
  * Vorschlag: Senden traegt es ein, gesendet wird erst nach dem Pruefen.
+ *
+ * Mit `onAuftrag` erkennt er auch Auftraege von otc.yskar.app (yskar:otc,
+ * yskar:login) und reicht sie ungeprueft weiter -- geprueft wird im
+ * OTC-Bereich (lib/otc/auftrag.ts), nicht hier.
  */
 
 type Zustand = 'start' | 'kamera' | 'verweigert' | 'fehlt';
 
-export default function Scanner({ onErgebnis, onAbbruch }: {
+export default function Scanner({ onErgebnis, onAbbruch, onAuftrag }: {
   onErgebnis: (adresse: string, zahlung: Zahlung) => void; onAbbruch: () => void;
+  /** OTC-Auftrag oder Anmeldung gelesen (nur im Telegram-Client angeboten). */
+  onAuftrag?: (code: string) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [zustand, setZustand] = useState<Zustand>('start');
@@ -45,8 +52,10 @@ export default function Scanner({ onErgebnis, onAbbruch }: {
   // Erkennung abschliessen: kurz zeigen, was gelesen wurde, dann uebergeben.
   // `frei`: Text aus der Zwischenablage -- dort darf um die Adresse herum
   // noch etwas stehen (eine ganze Nachricht).
+  const istAuftrag = (text: string) => !!onAuftrag && (istOtcCode(text) || istAnmeldeCode(text));
   const gefunden = (text: string, frei = false) => {
     if (fertig.current) return;
+    if (istAuftrag(text)) { fertig.current = true; onAuftrag!(text.trim()); return; }
     const z = frei ? zahlungAusText(text) : zahlungAusCode(text);
     if (!z) { setFremd(text.slice(0, 40)); return; }
     fertig.current = true;
@@ -62,6 +71,7 @@ export default function Scanner({ onErgebnis, onAbbruch }: {
     p.then(text => {
       if (!lebt) return;
       if (text == null) { onAbbruch(); return; }
+      if (istAuftrag(text)) { onAuftrag!(text.trim()); return; }
       const z = zahlungAusCode(text);
       if (z) { onErgebnis(z.adresse, z); return; }
       // Telegram hat etwas gelesen, das keine Adresse ist: eigene Kamera

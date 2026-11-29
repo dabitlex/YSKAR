@@ -77,8 +77,19 @@ interface Ausgang {
   txid: string; kind: string; counterparty: string | null; amount: string; timestamp: string | null;
 }
 
+/**
+ * Feste Zahlung aus einem gepruften OTC-Auftrag (YSR sperren): Empfaenger
+ * und Betrag stehen fest, Senden beginnt beim Pruefen, und zurueck geht es
+ * nur ganz hinaus -- nie in einen Schritt, in dem sich etwas aendern liesse.
+ */
+export interface FesteZahlung {
+  adresse: string; betrag: bigint; titel: string; text: string;
+  /** Der Knoten hat die Zahlung angenommen -- mit ihrer Kennung. */
+  onTxid?: (txid: string) => void;
+}
+
 export default function Send({ account, decimals, symbol, scanSofort, onGesendet,
-                               onFertig, onAbbruch, ersetzen, vorgabe }: {
+                               onFertig, onAbbruch, ersetzen, vorgabe, fest, onAuftrag }: {
   account: (Account & { history?: Ausgang[] }) | null; decimals: number; symbol: string;
   /** Aus der Wallet mit „Scannen" geoeffnet: Kamera zuerst, Formular danach. */
   scanSofort?: boolean;
@@ -93,19 +104,24 @@ export default function Send({ account, decimals, symbol, scanSofort, onGesendet
   ersetzen?: EigeneZahlung | null;
   /** Vorbereitete Zahlung (z. B. Eigentumsnachweis fuer einen Gewinn): wie aus einem QR-Code. */
   vorgabe?: Zahlung | null;
+  /** Feste Zahlung aus einem OTC-Auftrag (siehe FesteZahlung). */
+  fest?: FesteZahlung | null;
+  /** Der Scanner hat einen OTC-Auftrag gelesen -- an den OTC-Bereich weiterreichen. */
+  onAuftrag?: (code: string) => void;
 }) {
   const wallet = useWallet();
   const { t, locale } = useT();
   const { kontakte, name } = useKontakte();
   const zeichen = useMemo(() => dezimalZeichen(locale), [locale]);
-  const [schritt, setSchritt] = useState<Schritt>(ersetzen ? 'pruefen' : 'empfaenger');
-  const [ziel, setZiel] = useState(ersetzen?.an ?? '');
+  const [schritt, setSchritt] = useState<Schritt>(ersetzen || fest ? 'pruefen' : 'empfaenger');
+  const [ziel, setZiel] = useState(ersetzen?.an ?? fest?.adresse ?? '');
   // Ob die Adresse gescannt wurde -- im Pruefschritt steht das dabei, damit
   // klar ist, woher sie kommt und dass man sie trotzdem ganz lesen sollte.
   const [gescannt, setGescannt] = useState(false);
   const [scanner, setScanner] = useState(!!scanSofort);
   const [betrag, setBetrag] = useState(() => ersetzen
-    ? einheitenEingabe(BigInt(ersetzen.betrag), dezimalZeichen(locale), STELLEN, STELLEN) : '');
+    ? einheitenEingabe(BigInt(ersetzen.betrag), dezimalZeichen(locale), STELLEN, STELLEN)
+    : fest ? einheitenEingabe(fest.betrag, dezimalZeichen(locale), STELLEN, STELLEN) : '');
   // "Alles": Der Betrag folgt dem Guthaben und der Gebuehr, bis man tippt.
   const [alles, setAlles] = useState(false);
   // Betrag bzw. Notiz stammen aus einem QR-Code oder der Zwischenablage,
@@ -454,6 +470,7 @@ export default function Send({ account, decimals, symbol, scanSofort, onGesendet
         });
       }
 
+      fest?.onTxid?.(id);
       setErgebnis({ txid: id, um: Date.now(), betrag: tx.amount, an: adresse });
       setSchritt('fertig');
       onGesendet?.();
@@ -550,12 +567,13 @@ export default function Send({ account, decimals, symbol, scanSofort, onGesendet
     const [ganz, bruch] = teile(genau(einheiten));
     return (
       <div className={rahmen}>
-        <WKopf titel={ersetzen ? (ersetzen.abgelehnt ? t.wallet.neuSenden : t.senden.erhoehenTitel) : t.senden.pruefenTitel}
-               onZurueck={() => { setFehler(null); if (ersetzen) onAbbruch(); else setSchritt('betrag'); }}
-               rechts={ersetzen ? undefined : <Schritte schritt={3} />} />
+        <WKopf titel={fest ? fest.titel : ersetzen ? (ersetzen.abgelehnt ? t.wallet.neuSenden : t.senden.erhoehenTitel) : t.senden.pruefenTitel}
+               onZurueck={() => { setFehler(null); if (ersetzen || fest) onAbbruch(); else setSchritt('betrag'); }}
+               rechts={ersetzen || fest ? undefined : <Schritte schritt={3} />} />
         {ersetzen && (
           <p className="mb-5 text-[14.5px] leading-[1.45] text-lese">{ersetzen.abgelehnt ? t.wallet.abgelehntText : t.senden.erhoehenText}</p>
         )}
+        {fest && <p className="mb-5 text-[14.5px] leading-[1.45] text-lese">{fest.text}</p>}
 
         <section className="rise mt-2 flex flex-col">
           <Kappe>{t.senden.duSendest}</Kappe>
@@ -569,7 +587,7 @@ export default function Send({ account, decimals, symbol, scanSofort, onGesendet
               <span className="min-w-0 truncate text-[14.5px] text-dim">
                 {t.senden.an}{zielName && <span className="ml-2 font-medium text-text">{zielName}</span>}
               </span>
-              {bekannt === 'nein' ? (
+              {fest ? null : bekannt === 'nein' ? (
                 <span className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-lamp">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-lamp" />{t.senden.neueAdresse}
                 </span>
@@ -580,10 +598,12 @@ export default function Send({ account, decimals, symbol, scanSofort, onGesendet
               ) : null}
             </div>
             <AdresseVierer adresse={adresse} gross className="mt-2.5" />
-            <p className={`mt-2.5 text-[13px] leading-[1.45] ${bekannt === 'nein' ? 'text-lamp' : 'text-dim'}`}>
-              {bekannt === 'nein' ? t.senden.neuText : bekannt === 'ja' ? t.senden.bekanntText : t.senden.pruefText}
-              {gescannt && ` ${t.senden.perScan}`}
-            </p>
+            {!fest && (
+              <p className={`mt-2.5 text-[13px] leading-[1.45] ${bekannt === 'nein' ? 'text-lamp' : 'text-dim'}`}>
+                {bekannt === 'nein' ? t.senden.neuText : bekannt === 'ja' ? t.senden.bekanntText : t.senden.pruefText}
+                {gescannt && ` ${t.senden.perScan}`}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col border-b border-line">
@@ -733,7 +753,7 @@ export default function Send({ account, decimals, symbol, scanSofort, onGesendet
 
   // ---------------------------------------------------------- empfaenger
   if (scanner) {
-    return <Scanner onErgebnis={scanErgebnis} onAbbruch={scanAbbruch} />;
+    return <Scanner onErgebnis={scanErgebnis} onAbbruch={scanAbbruch} onAuftrag={onAuftrag} />;
   }
   // Was im Feld steht, ist entweder eine Adresse (oder ihr Anfang) oder ein Name.
   const eingabe = ziel.trim();

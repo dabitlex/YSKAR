@@ -7,11 +7,13 @@ import type { Woerterbuch } from './de';
 import neu from './neu/id';
 import rd from './rd/id';
 import licht from './licht/id';
+import otc from './otc/id';
 
 const id = {
   ...neu,
   rd,
   licht,
+  otc,
   name: 'Bahasa Indonesia',
   locale: 'id-ID',
 

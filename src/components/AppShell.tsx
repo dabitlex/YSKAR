@@ -26,7 +26,11 @@ import Rueckblick from '@/components/Rueckblick';
 import { pushAuffrischen, pushBeiTipp } from '@/lib/native/push';
 import { inhalte } from '@/content/entdecken';
 import { useT } from '@/i18n';
-import Send from '@/components/wallet/Send';
+import Send, { type FesteZahlung } from '@/components/wallet/Send';
+import Otc, { type SperrVorgabe } from '@/components/otc/Otc';
+import { uebergabeAusStart } from '@/lib/otc/netz';
+import * as tauschbuch from '@/lib/otc/tauschbuch';
+import { istTelegram } from '@/lib/native/plattform';
 import type { EigeneZahlung } from '@/lib/wallet/wartendeZahlungen';
 import Receive from '@/components/wallet/Receive';
 import Benchmark from '@/components/Benchmark';
@@ -57,8 +61,11 @@ import type { Zahlung } from '@/lib/wallet/qr';
  *    App es -- nicht nur, wenn das eigene Telefon den Block gefunden hat.
  */
 
+/** Woher der OTC-Bereich seinen Auftrag hat (Scan, Start-Link) -- null: die Liste. */
+type OtcQuelle = { code: string } | { uebergabe: string } | null;
+
 type Ansicht = null | 'senden' | 'scannen' | 'empfangen' | 'einstellungen' | 'benchmark' | 'sichern'
-  | 'aktion' | 'aktionErgebnis' | { artikel: string };
+  | 'aktion' | 'aktionErgebnis' | { artikel: string } | { otc: OtcQuelle };
 
 /**
  * Gewinn abholen: Der Community-Bot oeffnet die App mit
@@ -99,6 +106,11 @@ export default function AppShell({ platform }: { platform: string }) {
   // Vorbereitete Zahlung (Eigentumsnachweis fuer einen Gewinn), einmal je Start.
   const [vorgabe, setVorgabe] = useState<Zahlung | null>(null);
   const nachweisGeprueft = useRef(false);
+  // OTC (Entwurf vom 29.11.2026): nur im Telegram-Client. Android-Nutzer
+  // haben die YSKAR Wallet, die alte Android-Huelle bekommt den Bereich nicht.
+  const [otcDa] = useState(istTelegram);
+  // YSR sperren: feste Zahlung aus einem gepruften OTC-Auftrag.
+  const [fest, setFest] = useState<FesteZahlung | null>(null);
 
   useEffect(() => { kampagneMerken(); }, []);
   // Eigener Blockfund: kurzer Erfolgs-Ruck, einmal pro Fund.
@@ -182,6 +194,9 @@ export default function AppShell({ platform }: { platform: string }) {
   useEffect(() => {
     if (nachweisGeprueft.current || wallet.phase !== 'offen' || pflichtOffen) return;
     nachweisGeprueft.current = true;
+    // OTC-Auftrag aus otc.yskar.app ("In der Mini App öffnen").
+    const otc = otcDa ? uebergabeAusStart(startParam()) : null;
+    if (otc) { otcOeffnen({ uebergabe: otc }); return; }
     const z = nachweisAusStart();
     if (!z) return;
     setVorgabe(z);
@@ -193,9 +208,27 @@ export default function AppShell({ platform }: { platform: string }) {
 
   /** Senden nur mit gesicherten Woertern. */
   const senden = (art: 'senden' | 'scannen', z: EigeneZahlung | null = null) => {
-    setErsetzen(z);
+    setErsetzen(z); setFest(null);
     if (wallet.gesichert) setAnsicht(art);
     else { haptik('warnung'); setGesperrt(true); }
+  };
+
+  /** Der OTC-Bereich unterschreibt -- also dieselbe Bedingung wie beim Senden. */
+  const otcOeffnen = (q: OtcQuelle) => {
+    if (!otcDa) return;
+    setVorgabe(null); setFest(null);
+    if (wallet.gesichert) setAnsicht({ otc: q });
+    else { haptik('warnung'); setGesperrt(true); }
+  };
+
+  /** YSR sperren: ueber den Sendeweg der App, Adresse und Betrag fest. */
+  const otcSperren = (v: SperrVorgabe) => {
+    setErsetzen(null); setVorgabe(null);
+    setFest({
+      adresse: v.adresse, betrag: v.betrag, titel: t.otc.sperren.titelSenden, text: t.otc.sperren.textSenden,
+      onTxid: id => { tauschbuch.aendern(b => tauschbuch.setzeStand(b, v.kennung, 'verkaeufer', 'gesperrt', id)); },
+    });
+    setAnsicht('senden');
   };
 
   // Pool-Anteil angekommen? Neuester Eintrag "pool" im Verlauf, den die App
@@ -230,9 +263,14 @@ export default function AppShell({ platform }: { platform: string }) {
           <Benchmark onZurueck={() => setAnsicht(null)}
                      onUebernehmen={(w) => { setWorker(w); setAnsicht(null); }}
                      onErgebnis={setBench} />
+        ) : ansicht && typeof ansicht === 'object' && 'otc' in ansicht ? (
+          <Otc quelle={ansicht.otc} symbol={sym} decimals={dec}
+               key={ansicht.otc ? JSON.stringify(ansicht.otc) : 'liste'}
+               onSperren={otcSperren} onGesendet={m.refreshAccount}
+               onZurueck={() => setAnsicht(null)} />
         ) : ansicht === 'aktion' || ansicht === 'aktionErgebnis' ? (
           <AktionSeite code={aktion.code} ergebnisZuerst={ansicht === 'aktionErgebnis'} onZurueck={() => setAnsicht(null)} />
-        ) : ansicht && typeof ansicht === 'object' ? (
+        ) : ansicht && typeof ansicht === 'object' && 'artikel' in ansicht ? (
           <Artikel artikel={inhalte(sprache, locale).ARTIKEL.find(a => a.slug === ansicht.artikel)
                             ?? inhalte(sprache, locale).ARTIKEL[0]}
                    onZurueck={() => setAnsicht(null)} />
@@ -262,7 +300,8 @@ export default function AppShell({ platform }: { platform: string }) {
                      hoehe={m.summary?.height ?? null}
                      onEinstellungen={() => setAnsicht('einstellungen')}
                      onSichern={wallet.gesichert ? undefined : () => setAnsicht('sichern')}
-                     onErhoehen={z => senden('senden', z)} />
+                     onErhoehen={z => senden('senden', z)}
+                     onOtc={otcDa ? () => otcOeffnen(null) : undefined} />
         ) : tab === 'entdecken' ? (
           <EntdeckenTab summary={m.summary} decimals={dec} symbol={sym} meineAdresse={wallet.address}
                         poolName={pool.modus === 'pool' ? (pool.gewaehlt?.name ?? m.poolInfo?.name ?? null) : null}
@@ -279,13 +318,16 @@ export default function AppShell({ platform }: { platform: string }) {
       <BottomNav aktiv={tab} onWechsel={t => { setAnsicht(null); setTab(t); }} />
 
       {/* Senden und Empfangen sind Blaetter ueber dem Reiter. */}
-      <Blatt offen={ansicht === 'senden' || ansicht === 'scannen'} onSchliessen={() => { setVorgabe(null); setAnsicht(null); }} grund="ink">
+      <Blatt offen={ansicht === 'senden' || ansicht === 'scannen'}
+             onSchliessen={() => { setVorgabe(null); setAnsicht(fest ? { otc: null } : null); setFest(null); }} grund="ink">
         {(ansicht === 'senden' || ansicht === 'scannen') && (
           <Send account={m.account} decimals={dec} symbol={sym} ersetzen={ersetzen}
-                key={ersetzen?.txid ?? (vorgabe ? 'nachweis' : 'neu')} vorgabe={ersetzen ? null : vorgabe}
+                key={ersetzen?.txid ?? (fest ? `otc:${fest.adresse}` : vorgabe ? 'nachweis' : 'neu')}
+                vorgabe={ersetzen || fest ? null : vorgabe} fest={ersetzen ? null : fest}
                 scanSofort={ansicht === 'scannen'} onGesendet={m.refreshAccount}
-                onFertig={() => { m.refreshAccount(); setVorgabe(null); setAnsicht(null); }}
-                onAbbruch={() => { setVorgabe(null); setAnsicht(null); }} />
+                onAuftrag={otcDa ? code => otcOeffnen({ code }) : undefined}
+                onFertig={() => { m.refreshAccount(); setVorgabe(null); setAnsicht(fest ? { otc: null } : null); setFest(null); }}
+                onAbbruch={() => { setVorgabe(null); setAnsicht(fest ? { otc: null } : null); setFest(null); }} />
         )}
       </Blatt>
       <Blatt offen={ansicht === 'empfangen'} onSchliessen={() => setAnsicht(null)} grund="ink">

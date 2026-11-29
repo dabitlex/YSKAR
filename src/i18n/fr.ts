@@ -11,11 +11,13 @@ const pl = (n: number, un: string, plusieurs: string) => (Math.abs(n) < 2 ? un :
 import neu from './neu/fr';
 import rd from './rd/fr';
 import licht from './licht/fr';
+import otc from './otc/fr';
 
 const fr = {
   ...neu,
   rd,
   licht,
+  otc,
   name: 'Français',
   locale: 'fr-FR',
 

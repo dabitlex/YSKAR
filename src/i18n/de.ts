@@ -11,11 +11,13 @@
 import neu from './neu/de';
 import rd from './rd/de';
 import licht from './licht/de';
+import otc from './otc/de';
 
 const de = {
   ...neu,
   rd,
   licht,
+  otc,
   name: 'Deutsch',
   locale: 'de-DE',
 

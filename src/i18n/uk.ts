@@ -7,6 +7,7 @@ import type { Woerterbuch } from './de';
 import neu from './neu/uk';
 import rd from './rd/uk';
 import licht from './licht/uk';
+import otc from './otc/uk';
 
 /** Ukrainian plural: one (1, 21, …), few (2–4, 22–24, …), many (everything else). */
 const mn = (n: number, one: string, few: string, many: string) =>
@@ -17,6 +18,7 @@ const uk = {
   ...neu,
   rd,
   licht,
+  otc,
   name: 'Українська',
   locale: 'uk-UA',
 

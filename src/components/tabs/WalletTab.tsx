@@ -79,7 +79,7 @@ function zusammen(...listen: HistoryEintrag[][]): HistoryEintrag[] {
 }
 
 export default function WalletTab({ account, symbol, decimals, address, hoehe,
-                                    onSenden, onScannen, onEmpfangen, onEinstellungen, onSichern, onErhoehen, onMinen }: {
+                                    onSenden, onScannen, onEmpfangen, onEinstellungen, onSichern, onErhoehen, onMinen, onOtc }: {
   account: (Account & { history?: HistoryEintrag[]; historyWeiter?: string | null; pending?: Wartend[] }) | null;
   symbol: string; decimals: number; address: string | null;
   /** Aktuelle Hoehe der Kette -- fuer "n Bloecke danach" in den Einzelheiten. */
@@ -92,6 +92,8 @@ export default function WalletTab({ account, symbol, decimals, address, hoehe,
   onErhoehen?: (z: EigeneZahlung) => void;
   /** Leere Wallet: zum Minen-Reiter wechseln. */
   onMinen?: () => void;
+  /** OTC-Handel oeffnen -- nur im Telegram-Client gesetzt. */
+  onOtc?: () => void;
 }) {
   // Ausgewaehlte Transaktion. Als Blatt und nicht als eigene Seite: Man
   // will danach wieder in derselben Liste stehen, an derselben Stelle.
@@ -557,6 +559,17 @@ export default function WalletTab({ account, symbol, decimals, address, hoehe,
       </div>
 
       {onSichern && <div className="rise rise-1 mt-6"><SicherungsHinweis kurz onClick={onSichern} /></div>}
+
+      {onOtc && (
+        <button type="button" onClick={onOtc}
+                className="rise rise-1 mt-6 flex min-h-[66px] w-full items-center gap-3.5 border-y border-line py-[11px] text-left active:opacity-70">
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[16px] font-medium leading-[1.3]">{t.otc.titel}</span>
+            <span className="text-[13.5px] leading-[1.4] text-dim">{t.otc.einstiegText}</span>
+          </span>
+          <span className="-mr-1 shrink-0 text-dim">{Zeichen.Rechts(18)}</span>
+        </button>
+      )}
 
       {leer && (
         <section className="rise rise-2 mt-[34px]">

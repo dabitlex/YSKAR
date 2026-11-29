@@ -195,6 +195,28 @@ export function liesErgebnis(text: string): Partial<Signiert> | null {
 
 export interface Link { nachricht: string; ruf: string }
 
+const B64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+/**
+ * base64url (Auffuellung mit = erlaubt) als UTF-8 lesen -- ohne Buffer, damit
+ * es auch im Browser der Mini App laeuft. Verhaelt sich wie
+ * Buffer.from(s, 'base64url').toString('utf8'), das hier vorher stand:
+ * ueberzaehlige Bits am Ende zaehlen nicht, ungueltiges UTF-8 wird zum
+ * Ersatzzeichen (und faellt danach in `lies` durch).
+ */
+function base64urlUtf8(s: string): string {
+  const roh = s.replace(/=+$/, '');
+  const bytes = new Uint8Array(Math.floor((roh.length * 6) / 8));
+  let puffer = 0, bits = 0, j = 0;
+  for (let i = 0; i < roh.length; i++) {
+    puffer = ((puffer << 6) | B64URL.indexOf(roh[i])) & 0xffff;
+    bits += 6;
+    if (bits >= 8) { bits -= 8; bytes[j++] = (puffer >> bits) & 0xff; }
+  }
+  // ignoreBOM: Buffer liess ein BOM am Anfang mit -- dann scheitert die Kopfzeile, wie vorher.
+  return new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes.subarray(0, j));
+}
+
 /**
  * Liest einen Link yskar:login?msg=<base64url>&cb=<base64url>.
  * Der Rueckruf muss https sein und genau auf die Domain der Nachricht zeigen
@@ -207,7 +229,7 @@ export function liesLink(link: string): Link {
   const p = new URLSearchParams(m[1]);
   const b64 = (s: string | null) => {
     if (!s || !/^[A-Za-z0-9_-]+={0,2}$/.test(s)) throw new NachrichtFehler('link', 'The sign-in link is damaged.');
-    return Buffer.from(s, 'base64url').toString('utf8');
+    return base64urlUtf8(s);
   };
   const nachricht = b64(p.get('msg'));
   const ruf = b64(p.get('cb'));

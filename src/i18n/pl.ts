@@ -15,11 +15,13 @@ const odm = (n: number, one: string, few: string, many: string) => {
 import neu from './neu/pl';
 import rd from './rd/pl';
 import licht from './licht/pl';
+import otc from './otc/pl';
 
 const pl = {
   ...neu,
   rd,
   licht,
+  otc,
   name: 'Polski',
   locale: 'pl-PL',
 
