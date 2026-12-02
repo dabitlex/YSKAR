@@ -14,7 +14,7 @@ import { MIN_FEE, V6_HEIGHT } from '@/lib/core/params';
 import { sendeStand } from '@/lib/wallet/gebuehrAuskunft';
 import { liesLink, vorbereiten, unterschreibe, sendeAnRuf, NachrichtFehler } from '@/lib/core/signedMessage';
 import {
-  lesen, istAnmeldeCode, hashUnterschreiben, sperrenPruefen, einloesenBauen, zurueckBauen, mitGebuehr,
+  lesen, istAnmeldeCode, istOtcCode, hashUnterschreiben, sperrenPruefen, einloesenBauen, zurueckBauen, mitGebuehr,
   gebuehrFuer, geheimnisFuer, unterschreiben, bestaetigungen, type Bau, type Fehler, type Gelesen, type Markt,
   type Skriptkonto,
 } from '@/lib/otc/auftrag';
@@ -98,6 +98,26 @@ function Liste({ symbol, decimals, fehler, onZurueck, onScannen, onCode }: {
 }) {
   const { t, locale } = useT();
   const [offen] = useState(() => buch.offen(buch.laden()));
+  // „Code einfuegen": fuer die App auf demselben Handy, das otc.yskar.app zeigt
+  // (eigenen Bildschirm kann man nicht scannen). Geprueft wird wie nach einem Scan.
+  const [einfuegen, setEinfuegen] = useState(false);
+  const [text, setText] = useState('');
+  const [hinweis, setHinweis] = useState<string | null>(null);
+  const weiter = (roh: string) => {
+    const c = roh.trim();
+    if (c.length > 8192 || !(istOtcCode(c) || istAnmeldeCode(c))) { setHinweis(t.otc.fehler.FORMAT); return; }
+    onCode(c);
+  };
+  async function ausZwischenablage() {
+    setHinweis(null);
+    try {
+      const c = await navigator.clipboard.readText();
+      setText(c);
+      if (c.trim()) weiter(c);
+    } catch {
+      setHinweis(t.otc.liste.einfuegenHand);
+    }
+  }
   return (
     <div className="flex flex-col">
       <WKopf titel={t.otc.titel} onZurueck={onZurueck} />
@@ -106,6 +126,21 @@ function Liste({ symbol, decimals, fehler, onZurueck, onScannen, onCode }: {
 
       <div className="mt-6 flex flex-col gap-2.5">
         <button type="button" onClick={onScannen} className={KNOPF}>{Zeichen.Scan(20)}{t.otc.liste.scannen}</button>
+        <button type="button" onClick={() => { setEinfuegen(e => !e); setHinweis(null); }} className={UMRISS}
+                aria-expanded={einfuegen}>{t.otc.liste.einfuegen}</button>
+        {einfuegen && (
+          <div className="flex flex-col gap-2.5 pt-1">
+            <p className="text-[13.5px] leading-[1.45] text-dim">{t.otc.liste.einfuegenText}</p>
+            <textarea value={text} onChange={e => { setText(e.target.value); setHinweis(null); }}
+                      rows={3} spellCheck={false} autoCapitalize="off" autoCorrect="off" placeholder="yskar:otc?…"
+                      className="feld w-full resize-none bg-transparent px-4 py-3 font-mono text-[13px] leading-[1.4] text-text outline-none" />
+            {hinweis && <Notice tone="risk">{hinweis}</Notice>}
+            <div className="flex gap-2.5">
+              <button type="button" onClick={ausZwischenablage} className={`${UMRISS} flex-1`}>{t.otc.liste.ausZwischenablage}</button>
+              <button type="button" onClick={() => weiter(text)} disabled={!text.trim()} className={`${KNOPF} flex-1`}>{t.otc.liste.weiter}</button>
+            </div>
+          </div>
+        )}
         <ExternLink href={OTC_BASIS} className={UMRISS}>{t.otc.liste.seite}{Zeichen.Extern()}</ExternLink>
       </div>
 
