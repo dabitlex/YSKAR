@@ -6,6 +6,7 @@ const zh: typeof otc = {
 
   liste: {
     intro: '报价在 otc.yskar.app 上。在那里用“在小程序中打开”打开订单，或在这里扫描它的二维码。',
+    introApp: "报价在 otc.yskar.app 上。那里的每个订单都会显示一个二维码，你在这里用“扫描二维码”读取它。",
     seite: '打开 otc.yskar.app',
     scannen: '扫描二维码',
     offen: '此设备上未完成的交易',

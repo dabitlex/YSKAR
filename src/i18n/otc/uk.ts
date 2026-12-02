@@ -6,6 +6,7 @@ const uk: typeof otc = {
 
   liste: {
     intro: 'Пропозиції є на otc.yskar.app. Там відкрий ордер кнопкою «Open in the Mini App» або відскануй його код тут.',
+    introApp: "Пропозиції є на otc.yskar.app. Кожен ордер там показує QR-код, який ти зчитуєш тут кнопкою «Сканувати код».",
     seite: 'Відкрити otc.yskar.app',
     scannen: 'Сканувати код',
     offen: 'Відкриті обміни на цьому пристрої',

@@ -6,6 +6,7 @@ const id: typeof otc = {
 
   liste: {
     intro: 'Penawaran ada di otc.yskar.app. Di sana buka order dengan “Open in the Mini App” atau pindai kodenya di sini.',
+    introApp: "Penawaran ada di otc.yskar.app. Setiap order di sana menampilkan kode QR yang kamu baca di sini dengan “Pindai kode”.",
     seite: 'Buka otc.yskar.app',
     scannen: 'Pindai kode',
     offen: 'Pertukaran terbuka di perangkat ini',

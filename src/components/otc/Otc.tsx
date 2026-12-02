@@ -9,6 +9,7 @@ import Scanner from '@/components/wallet/Scanner';
 import { AdresseVierer, Kappe, KNOPF, UMRISS, WKopf, WertZeile, Zeichen } from '@/components/wallet/Teile';
 import { betragGenau } from '@/lib/wallet/betrag';
 import { haptik } from '@/lib/telegram/webapp';
+import { istNativ } from '@/lib/native/plattform';
 import { MIN_FEE, V6_HEIGHT } from '@/lib/core/params';
 import { sendeStand } from '@/lib/wallet/gebuehrAuskunft';
 import { liesLink, vorbereiten, unterschreibe, sendeAnRuf, NachrichtFehler } from '@/lib/core/signedMessage';
@@ -100,7 +101,7 @@ function Liste({ symbol, decimals, fehler, onZurueck, onScannen, onCode }: {
   return (
     <div className="flex flex-col">
       <WKopf titel={t.otc.titel} onZurueck={onZurueck} />
-      <p className="mt-1 text-[15px] leading-[1.5] text-lese">{t.otc.liste.intro}</p>
+      <p className="mt-1 text-[15px] leading-[1.5] text-lese">{istNativ() ? t.otc.liste.introApp : t.otc.liste.intro}</p>
       {fehler && <div className="mt-4"><Notice tone="risk">{fehler}</Notice></div>}
 
       <div className="mt-6 flex flex-col gap-2.5">

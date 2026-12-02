@@ -6,6 +6,7 @@ const tr: typeof otc = {
 
   liste: {
     intro: 'Teklifler otc.yskar.app’te. Orada bir emri “Mini App’te aç” ile açarsın ya da kodunu burada tararsın.',
+    introApp: "Teklifler otc.yskar.app’te. Oradaki her emir bir QR kodu gösterir; onu burada “Kodu tara” ile okursun.",
     seite: 'otc.yskar.app’i aç',
     scannen: 'Kodu tara',
     offen: 'Bu cihazdaki açık takaslar',

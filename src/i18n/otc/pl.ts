@@ -6,6 +6,7 @@ const pl: typeof otc = {
 
   liste: {
     intro: 'Oferty są na otc.yskar.app. Tam otwierasz zlecenie przyciskiem „Otwórz w Mini App” albo skanujesz tutaj jego kod.',
+    introApp: "Oferty są na otc.yskar.app. Każde zlecenie pokazuje tam kod QR, który odczytujesz tutaj przyciskiem „Skanuj kod”.",
     seite: 'Otwórz otc.yskar.app',
     scannen: 'Skanuj kod',
     offen: 'Otwarte wymiany na tym urządzeniu',

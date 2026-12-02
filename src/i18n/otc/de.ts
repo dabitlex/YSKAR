@@ -8,6 +8,7 @@ const otc = {
 
   liste: {
     intro: 'Angebote gibt es auf otc.yskar.app. Dort öffnest du einen Auftrag mit „In der Mini App öffnen" oder scannst seinen Code hier.',
+    introApp: "Angebote gibt es auf otc.yskar.app. Jeder Auftrag dort zeigt einen QR-Code, den du hier mit „Code scannen“ liest.",
     seite: 'otc.yskar.app öffnen',
     scannen: 'Code scannen',
     offen: 'Offene Tausche auf diesem Gerät',

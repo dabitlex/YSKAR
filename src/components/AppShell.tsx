@@ -30,7 +30,7 @@ import Send, { type FesteZahlung } from '@/components/wallet/Send';
 import Otc, { type SperrVorgabe } from '@/components/otc/Otc';
 import { uebergabeAusStart } from '@/lib/otc/netz';
 import * as tauschbuch from '@/lib/otc/tauschbuch';
-import { istTelegram } from '@/lib/native/plattform';
+import { istNativ, istTelegram } from '@/lib/native/plattform';
 import type { EigeneZahlung } from '@/lib/wallet/wartendeZahlungen';
 import Receive from '@/components/wallet/Receive';
 import Benchmark from '@/components/Benchmark';
@@ -106,9 +106,12 @@ export default function AppShell({ platform }: { platform: string }) {
   // Vorbereitete Zahlung (Eigentumsnachweis fuer einen Gewinn), einmal je Start.
   const [vorgabe, setVorgabe] = useState<Zahlung | null>(null);
   const nachweisGeprueft = useRef(false);
-  // OTC (Entwurf vom 29.11.2026): nur im Telegram-Client. Android-Nutzer
-  // haben die YSKAR Wallet, die alte Android-Huelle bekommt den Bereich nicht.
-  const [otcDa] = useState(istTelegram);
+  // OTC: im Telegram-Client (Entwurf vom 29.11.2026) und seit 02.12.2026 auch
+  // in der Android-App mit Mining (Capacitor-Huelle, laedt diese Seite live).
+  // Nicht im normalen Browser: Dort gibt es keine Wallet.
+  const [otcDa] = useState(() => istTelegram() || istNativ());
+  // Der Start-Link otc_<Kennung> kommt nur ueber Telegram.
+  const [otcStartlink] = useState(istTelegram);
   // YSR sperren: feste Zahlung aus einem gepruften OTC-Auftrag.
   const [fest, setFest] = useState<FesteZahlung | null>(null);
 
@@ -195,7 +198,7 @@ export default function AppShell({ platform }: { platform: string }) {
     if (nachweisGeprueft.current || wallet.phase !== 'offen' || pflichtOffen) return;
     nachweisGeprueft.current = true;
     // OTC-Auftrag aus otc.yskar.app ("In der Mini App öffnen").
-    const otc = otcDa ? uebergabeAusStart(startParam()) : null;
+    const otc = otcStartlink ? uebergabeAusStart(startParam()) : null;
     if (otc) { otcOeffnen({ uebergabe: otc }); return; }
     const z = nachweisAusStart();
     if (!z) return;

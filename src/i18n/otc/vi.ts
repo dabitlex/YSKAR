@@ -6,6 +6,7 @@ const vi: typeof otc = {
 
   liste: {
     intro: 'Các ưu đãi có trên otc.yskar.app. Ở đó mở lệnh bằng “Open in the Mini App” hoặc quét mã của lệnh tại đây.',
+    introApp: "Các ưu đãi có trên otc.yskar.app. Mỗi lệnh ở đó hiển thị một mã QR mà bạn đọc tại đây bằng “Quét mã”.",
     seite: 'Mở otc.yskar.app',
     scannen: 'Quét mã',
     offen: 'Giao dịch đang mở trên thiết bị này',
