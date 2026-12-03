@@ -2,6 +2,8 @@
 /*
  * Die Website lokal ansehen, so wie Vercel sie ausliefert (website/vercel.json):
  * Adressen ohne ".html", 404.html für Unbekanntes, /api/v2 durchgereicht an die öffentliche API (nur GET).
+ * /api/contact (Formular der Seite /listings) läuft hier mit derselben Funktion wie auf Vercel (api/contact.js); ohne
+ * RESEND_API_KEY in der Umgebung antwortet sie mit 503 und sendet nichts.
  *
  *   node website/tools/server.mjs                 http://127.0.0.1:8080
  *   node website/tools/server.mjs --port 9000
@@ -11,13 +13,14 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = name => { const i = process.argv.indexOf('--' + name); return i < 0 ? null : (process.argv[i + 1] || ''); };
 const PORT = Number(arg('port')) || 8080;
 const NO_API = process.argv.includes('--no-api');
 const API = process.env.YSKAR_API || 'https://www.yskar.app/api/v2';
-const HIDDEN = /^\/(src|tools)(\/|$)|^\/(README\.md|vercel\.json|\.vercelignore)$/;      // liegt im Ordner, wird aber nicht ausgeliefert
+const HIDDEN = /^\/(src|tools|api)(\/|$)|^\/(README\.md|vercel\.json|\.vercelignore)$/;      // liegt im Ordner, wird aber nicht ausgeliefert
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon',
@@ -37,6 +40,7 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     let path = decodeURIComponent(url.pathname);
+    if (path === '/api/contact') return void await createRequire(import.meta.url)('../api/contact.js')(req, res);
     if (path.startsWith('/api/v2/') || path === '/api/v2') {
       if (req.method !== 'GET') { res.writeHead(405); return void res.end(); }
       if (NO_API) { res.writeHead(503, { 'content-type': 'application/json' }); return void res.end('{"error":"unavailable"}'); }

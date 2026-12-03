@@ -33,6 +33,7 @@ assets/data/kette.js state of the chain and the history of all blocks (tools/ket
 assets/media/        images used by the pages; the build refers to them with a checksum
 assets/fonts/        Hanken Grotesk and Geist Mono, self-hosted, with their license files
 assets/img/          files with a fixed public address: logo, app icons, share image
+api/contact.js       function behind the form on /listings: checks the fields and sends them to the project by email
 vercel.json          clean URLs, headers, rewrites, build only when this folder changed
 .vercelignore        keeps README.md, src/ and tools/ out of the deployment
 ```
@@ -81,6 +82,7 @@ The server maps `/mining` to `mining.html`, answers unknown addresses with `404.
 | Explorer | `pages/explorer.html` | `/explorer` |
 | Build on YSKAR | `pages/build.html` | `/build` |
 | Community | `pages/community.html` | `/community` |
+| Listings and supporters | `pages/listings.html` | `/listings` |
 | Story and next steps | `pages/story.html` | `/story` |
 | Guides | `pages/guides.html` | `/anleitungen` |
 | Protocol | `pages/protocol.html` | `/protokoll` |
@@ -114,6 +116,28 @@ Every block the explorer shows is re-verified in the browser, as four separate s
 header rebuilt from its fields matches the stored header, the recomputed hash is the reported
 one, the hash is below the target, and the link to the previous block holds. The list of the
 latest blocks also compares the server's mirror with the full node (`tipHash` in `/summary`).
+
+## The form on /listings
+
+The form "Work with YSKAR" posts its fields as JSON to `/api/contact`. That function
+(`api/contact.js`) runs in this Vercel project; the chain API under `/api/v2` is a different
+project and is not involved. The function checks the fields again, builds a plain-text email and
+hands it to [Resend](https://resend.com). It stores nothing, and nothing is published on the site.
+
+Environment variables of the Vercel project:
+
+| Variable | Meaning |
+|---|---|
+| `RESEND_API_KEY` | Resend API key. Without it the function answers 503 and the form shows its error text. |
+| `CONTACT_TO` | Recipient. Default: `yskar.official@gmail.com`. |
+| `CONTACT_FROM` | Sender. Default: `YSKAR Website <onboarding@resend.dev>`. Resend delivers from that test address only to the address of the Resend account itself. Once a domain is verified at Resend, set a sender of that domain here. |
+
+Automated senders are slowed down without a third-party service: a field people do not see, a
+minimum time before sending, a length limit per field and five messages per address and hour (per
+running instance). `tests/website-kontakt.test.ts` covers the checks and the email.
+
+`tools/server.mjs` runs the same function locally. Entries on the page itself (`pages/listings.html`)
+are added by hand, after the project has agreed with the site or supporter.
 
 ## Texts and languages
 
@@ -270,6 +294,11 @@ screen set onto the phone in it.
 `assets/img/` holds the files other sites and services refer to by address. Keep their names:
 `yskar-cmc-200.png`, `og-yskar.jpg` (share image), `og-yskar.png` (former share image),
 `zeichen.svg`, `apple-touch-icon.png`, `icon-256.png`.
+
+`listed-blockspot.svg` and `listed-miningboard.svg` are the logos on the start page and on
+`/listings`. They are the files the two sites publish for this purpose (blockspot.io/logo,
+miningboard.com/brand-kit) and are used unchanged: do not recolour or redraw them, and link them
+to the site they belong to. The pages load nothing from other servers.
 
 ## Caching
 
