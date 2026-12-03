@@ -100,11 +100,14 @@ test('Funktion: ohne Schlüssel 503; mit Schlüssel geht genau eine E-Mail an Re
 
 test('Funktion: Resend lehnt ab -> 502, ungültige Angaben -> 422 mit Feldnamen', async () => {
   const alt = globalThis.fetch;
-  globalThis.fetch = (async () => new Response('{}', { status: 403 })) as typeof fetch;
+  globalThis.fetch = (async () => new Response('{"name":"validation_error","message":"The domain is not verified."}', { status: 403 })) as typeof fetch;
   process.env.RESEND_API_KEY = 're_test';
-  const fehler = console.error; console.error = () => {};
+  const fehler = console.error; const protokoll: unknown[][] = []; console.error = (...a: unknown[]) => { protokoll.push(a); };
   try {
-    assert.equal((await call({ ...promoter, ms: 9000 })).status, 502);
+    const r = await call({ ...promoter, ms: 9000 });
+    assert.equal(r.status, 502);
+    assert.deepEqual(r.body, { error: 'send' });                      // der Grund geht nicht an den Besucher …
+    assert.deepEqual(protokoll[0].slice(1), [403, 'validation_error: The domain is not verified.']);   // … sondern ins Protokoll
     assert.deepEqual((await call({ ...promoter, mail: 'kaputt', ms: 9000 })).body, { error: 'fields', fields: ['mail'] });
   } finally { globalThis.fetch = alt; console.error = fehler; delete process.env.RESEND_API_KEY; }
 });

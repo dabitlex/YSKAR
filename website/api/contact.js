@@ -173,7 +173,14 @@ async function handler(req, res) {
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: process.env.CONTACT_FROM || FROM, to: [process.env.CONTACT_TO || TO], reply_to: mail.replyTo, subject: mail.subject, text: mail.text }),
     });
-    if (!r.ok) { console.error('[contact] Resend antwortet mit', r.status); return reply(res, 502, { error: 'send' }); }
+    if (!r.ok) {
+      // Resend nennt den Grund (zum Beispiel: Schlüssel ungültig, Absender nicht bestätigt). Er steht im Protokoll der Funktion,
+      // der Besucher sieht nur, dass es nicht geklappt hat.
+      let why = '';
+      try { const j = await r.json(); why = [j && j.name, j && j.message].filter(Boolean).join(': ').slice(0, 300); } catch { /* keine lesbare Antwort */ }
+      console.error('[contact] Resend antwortet mit', r.status, why);
+      return reply(res, 502, { error: 'send' });
+    }
   } catch (e) { console.error('[contact] Versand nicht möglich:', e && e.name); return reply(res, 502, { error: 'send' }); }
   return reply(res, 200, { ok: true });
 }
