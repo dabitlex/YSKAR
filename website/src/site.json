@@ -85,6 +85,10 @@
       "desc": "YSKAR is a community project and belongs to the people who use it. This is where they talk, test and decide."
     },
     {
+      "id": "listings", "file": "listings.html", "path": "/listings",
+      "desc": "The independent sites that list YSKAR, the projects and services that support it, and a form for directories, supporters and promoters who want to work with the project."
+    },
+    {
       "id": "story", "file": "story.html", "path": "/story",
       "desc": "Where YSKAR comes from, what runs today and what comes next. Changes take effect at a block, not on a calendar day."
     },

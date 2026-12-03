@@ -106,7 +106,8 @@ var Scenes = (function () {
       .to(Sky.state, { power: 1, duration: 3.4, ease: 'power2.out' }, 0.15)
       .to(Sky.state, { reveal: 1, duration: 4.2, ease: 'power1.inOut' }, 0.15)
       .add(function () { Sky.lightUp(true); }, 1.1)
-      .from('.hero__note', { opacity: 0, duration: 1.4 }, 2.3);
+      .from('.hero__note', { opacity: 0, duration: 1.4 }, 2.3)
+      .from('.listed', { opacity: 0, duration: 1.4 }, 2.5);
   }
 
   /* ---------- An das Scrollen gebundene Szenen ---------- */
@@ -122,7 +123,7 @@ var Scenes = (function () {
           .to({}, { duration: 1 }, 0)
           .to('.stage__inner', { scale: 1.16, ease: 'none', duration: 1 }, 0)
           .to('.hero__in', { opacity: 0, y: -70, ease: 'none', duration: 0.14 }, 0.03)
-          .to('.hero__note', { opacity: 0, ease: 'none', duration: 0.06 }, 0)
+          .to('.hero__note,.listed', { opacity: 0, ease: 'none', duration: 0.06 }, 0)
           .to('.stage__scrim', { opacity: 1, ease: 'none', duration: 0.2 }, 0.1);
       }
       // Wörter gehen an

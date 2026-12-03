@@ -443,14 +443,14 @@ home.ways.more.cta
   en: For developers
   zh: 面向开发者
 home.early.say
-  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No listing. No price. This is what early looks like.
+  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No exchange. No price. This is what early looks like.
   zh: 第 {d} 天。{n} 个节点。{m} 位矿工。{p} 个矿池。{x} 笔转账。没有上市。没有价格。早期就是这个样子。
 home.early.note
   en: Nodes and miners as they report themselves. All figures come from the public API.
   zh: 节点和矿工的数量来自它们自己的上报。所有数字都来自公开的 API。
 home.early.p
-  en: A small network, <span data-live='day'></span> days old. YSR is not listed anywhere and has no price; listings are in preparation, with no date and no names. What exists today is a chain that works, software you can run, and room for the people who show up now.
-  zh: 一个小小的网络，诞生才 <span data-live='day'></span> 天。YSR 尚未在任何地方上市，也没有价格；上市正在筹备中，没有日期，也没有名称。今天已经有的，是一条正常运行的链、你可以运行的软件，以及留给此刻到来的人的空间。
+  en: A small network, <span data-live='day'></span> days old. YSR is not traded on any exchange and has no price; exchange listings are in preparation, with no date and no names. Independent directories <a href='#listings'>already list YSKAR</a>. What exists today is a chain that works, software you can run, and room for the people who show up now.
+  zh: 一个小小的网络，诞生才 <span data-live='day'></span> 天。YSR 尚未在任何交易所交易，也没有价格；交易所上市正在筹备中，没有日期，也没有名称。已有独立目录<a href='#listings'>收录了 YSKAR</a>。今天已经有的，是一条正常运行的链、你可以运行的软件，以及留给此刻到来的人的空间。
 home.era.h
   en: Era <span data-live='era'></span>
   zh: 纪元 <span data-live='era'></span>
@@ -854,8 +854,8 @@ coin.f4.p
   en: Every 12,000 blocks the reward is cut in half. The last new YSR appears in block 443,999. After that, miners earn fees only.
   zh: 每 12,000 个区块，奖励减半一次。最后一枚新的 YSR 出现在区块 443,999。此后矿工只赚取手续费。
 coin.noprice.say
-  en: YSR has no price today. It is not listed anywhere. What it has is a chain that anyone can check.
-  zh: YSR 今天没有价格。它没有在任何地方上市。它拥有的，是一条任何人都能核实的链。
+  en: YSR has no price today. It is not traded on any exchange. What it has is a chain that anyone can check.
+  zh: YSR 今天没有价格。它没有在任何交易所交易。它拥有的，是一条任何人都能核实的链。
 wal.phone.alt
   en: A phone showing real screens of the YSKAR Wallet, one after another.
   zh: 一部手机依次展示 YSKAR Wallet 的真实界面。
@@ -4390,3 +4390,236 @@ home.how.3.p
 dev.api.down
   en: The request failed ({why}). The API is not answering from here right now.
   zh: 请求失败（{why}）。API 此刻从这里无法得到响应。
+
+# Listings, Unterstützer und das Formular "Work with YSKAR"
+nav.listings
+  en: Listings
+  zh: 收录平台
+nav.listings.d
+  en: Where YSKAR is listed, and who supports it
+  zh: YSKAR 被哪些平台收录，以及谁在支持它
+title.listings
+  en: Listings and supporters
+  zh: 收录平台与支持者
+home.listed.k
+  en: Listed on
+  zh: 收录于
+home.listed.all
+  en: All listings
+  zh: 全部收录平台
+home.listed.aria
+  en: Where YSKAR is listed
+  zh: 收录 YSKAR 的平台
+list.h1
+  en: Where YSKAR is listed.
+  zh: 收录 YSKAR 的平台。
+list.lead
+  en: Independent sites that list YSKAR, and the projects and services that support it. None of them is an exchange, and none of them sets a price for YSR.
+  zh: 收录 YSKAR 的独立网站，以及支持它的项目和服务。它们都不是交易所，也都不为 YSR 定价。
+list.jump
+  en: On this page
+  zh: 本页内容
+list.on.h
+  en: Listed on
+  zh: 收录于
+list.on.p
+  en: These sites list YSKAR by their own rules and with their own data. A listing is not an endorsement.
+  zh: 这些网站按各自的规则、用各自的数据收录 YSKAR。被收录并不代表推荐。
+list.on.note
+  en: More directories are reviewing YSKAR. A site appears here once its listing is live.
+  zh: 还有一些目录正在审核 YSKAR。收录页面上线后，该网站才会出现在这里。
+list.bs.kind
+  en: Coin information
+  zh: 币种信息
+list.bs.p
+  en: The project's profile with its key facts and links. Verified by Blockspot.
+  zh: 项目资料页，包含关键数据和链接。已通过 Blockspot 验证。
+list.bs.since
+  en: Since 16 November 2026
+  zh: 自 2026 年 11 月 16 日起
+list.mb.kind
+  en: Mining directory
+  zh: 挖矿目录
+list.mb.p
+  en: The pools of the network with their hashrate, and the difficulty over time.
+  zh: 网络中的矿池及其算力，以及难度的变化。
+list.mb.since
+  en: Since 29 October 2026
+  zh: 自 2026 年 10 月 29 日起
+list.sup.h
+  en: Supporters
+  zh: 支持者
+list.sup.p
+  en: Projects and services that help YSKAR with their own work. Each one stands here with what it contributes.
+  zh: 以自身工作帮助 YSKAR 的项目和服务。每一个都会连同它的贡献列在这里。
+list.sup.empty.h
+  en: The first names are still to come.
+  zh: 第一批名字还在路上。
+list.sup.empty.p
+  en: YSKAR is young. If your project or service supports it, this is where it will stand.
+  zh: YSKAR 还很年轻。如果你的项目或服务支持它，这里就是它的位置。
+list.sup.cta
+  en: Become a supporter
+  zh: 成为支持者
+list.form.h
+  en: Work with YSKAR
+  zh: 与 YSKAR 合作
+list.form.p
+  en: You run a directory, offer a service or want to tell people about YSKAR? Write to the project here. Your message arrives by email and is read by a person. Nothing is published automatically.
+  zh: 你运营着一个目录、提供某项服务，或者想向你的受众介绍 YSKAR？在这里写信给项目。你的消息会以电子邮件送达，并由真人阅读。不会有任何内容被自动发布。
+form.role.h
+  en: I am writing as
+  zh: 我的身份是
+form.role.listing
+  en: Listing
+  zh: 收录平台
+form.role.listing.d
+  en: I run a directory, a tracker or an exchange.
+  zh: 我运营一个目录、行情追踪网站或交易所。
+form.role.supporter
+  en: Supporter
+  zh: 支持者
+form.role.supporter.d
+  en: My project or service supports YSKAR.
+  zh: 我的项目或服务支持 YSKAR。
+form.role.promoter
+  en: Promoter
+  zh: 推广者
+form.role.promoter.d
+  en: I want to tell my audience about YSKAR.
+  zh: 我想向我的受众介绍 YSKAR。
+form.opt
+  en: optional
+  zh: 选填
+form.name
+  en: Name or project
+  zh: 名称或项目
+form.site
+  en: Website
+  zh: 网站
+form.mail
+  en: Email
+  zh: 电子邮箱
+form.handle
+  en: Telegram or X
+  zh: Telegram 或 X
+form.msg
+  en: Message
+  zh: 留言
+form.l.kind
+  en: Kind of site
+  zh: 网站类型
+form.l.kind.0
+  en: Please choose
+  zh: 请选择
+form.l.kind.1
+  en: Coin information
+  zh: 币种信息
+form.l.kind.2
+  en: Mining directory or calculator
+  zh: 挖矿目录或计算器
+form.l.kind.3
+  en: Exchange
+  zh: 交易所
+form.l.kind.4
+  en: Wallet or explorer
+  zh: 钱包或区块浏览器
+form.l.kind.5
+  en: Something else
+  zh: 其他
+form.l.url
+  en: Where YSKAR would appear
+  zh: YSKAR 将出现的位置
+form.cost
+  en: Does it cost anything?
+  zh: 是否收费？
+form.cost.free
+  en: Free
+  zh: 免费
+form.cost.paid
+  en: Paid
+  zh: 收费
+form.price
+  en: Price, and what it includes
+  zh: 价格及包含的内容
+form.s.offer
+  en: What you contribute
+  zh: 你的贡献
+form.s.logo
+  en: Link to your logo
+  zh: 你的标志链接
+form.s.show
+  en: If YSKAR agrees, it may show our name, logo and link on this page.
+  zh: 如果 YSKAR 同意，可以在本页展示我们的名称、标志和链接。
+form.p.channels
+  en: Your channels, with links
+  zh: 你的渠道及链接
+form.p.reach
+  en: Audience
+  zh: 受众规模
+form.p.reach.ph
+  en: for example 12,000 followers on X
+  zh: 例如 X 上有 12,000 名关注者
+form.p.lang
+  en: Languages
+  zh: 语言
+form.p.cost
+  en: Paid or unpaid?
+  zh: 有偿还是无偿？
+form.p.cost.free
+  en: Unpaid
+  zh: 无偿
+form.p.cost.paid
+  en: Paid
+  zh: 有偿
+form.p.rules
+  en: I mark paid posts as paid, and I make no promises about price or profit.
+  zh: 我会把有偿内容标明为有偿，并且不对价格或收益作任何承诺。
+form.send
+  en: Send message
+  zh: 发送消息
+form.sending
+  en: Sending…
+  zh: 正在发送…
+form.privacy
+  en: Your details are used only to answer this request and reach the project by email. More in the <a href='#privacy'>privacy notice</a>.
+  zh: 你的信息仅用于回复本次请求，并以电子邮件送达项目。详见<a href='#privacy'>隐私说明</a>。
+form.trap
+  en: Leave this field empty
+  zh: 请将此栏留空
+form.err.top
+  en: Something is still missing. Please check the marked fields.
+  zh: 还有内容未填写。请检查标出的栏目。
+form.err.req
+  en: Please fill in this field.
+  zh: 请填写此栏。
+form.err.role
+  en: Please choose one of the three.
+  zh: 请在三项中选择一项。
+form.err.choose
+  en: Please choose one.
+  zh: 请选择一项。
+form.err.mail
+  en: Please enter a valid email address.
+  zh: 请输入有效的电子邮箱地址。
+form.err.url
+  en: Please enter a full address, starting with https://
+  zh: 请输入以 https:// 开头的完整地址
+form.err.check
+  en: Please confirm this.
+  zh: 请确认此项。
+form.err.send
+  en: The message could not be sent. Please try again in a moment, or write to yskar.official@gmail.com.
+  zh: 消息未能发送。请稍后再试，或写信至 yskar.official@gmail.com。
+form.err.rate
+  en: Too many messages from this connection. Please try again in an hour.
+  zh: 来自此网络的消息过多。请一小时后再试。
+form.done.h
+  en: Thank you. Your message is on its way.
+  zh: 谢谢。你的消息已在路上。
+form.done.p
+  en: Every request is read. If it fits, you will hear back by email. An entry on this page is not guaranteed.
+  zh: 每一条请求都会有人阅读。如果合适，你会收到电子邮件回复。不保证能列入本页。
+form.again
+  en: Write another message
+  zh: 再写一条消息

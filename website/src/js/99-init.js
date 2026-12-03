@@ -10,7 +10,7 @@
     run('Bedienung', function () { UI.init(); });
     run('Verlauf', function () { Chain.init(); });
     run('Kettendaten', function () { Live.start(); });
-    ['Proof', 'Sky', 'Walk', 'Prover', 'TryMine', 'Supply', 'Field', 'Phone', 'Pay', 'Pools', 'Shore', 'Log', 'Road', 'Coin', 'Doc', 'Miles', 'Forge', 'Term', 'Tech', 'Miner', 'Ysr', 'Mining', 'Net', 'Explorer', 'Dev', 'Charts', 'Early', 'Scenes'].forEach(function (n) {
+    ['Proof', 'Sky', 'Walk', 'Prover', 'TryMine', 'Supply', 'Field', 'Phone', 'Pay', 'Pools', 'Shore', 'Log', 'Road', 'Coin', 'Doc', 'Miles', 'Forge', 'Term', 'Tech', 'Miner', 'Ysr', 'Mining', 'Net', 'Explorer', 'Dev', 'Charts', 'Early', 'Listings', 'Scenes'].forEach(function (n) {
       if (typeof window[n] !== 'undefined' && window[n] && window[n].init) run(n, function () { window[n].init(); });
     });
     window.__booted = true;

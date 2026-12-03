@@ -1,0 +1,248 @@
+# Listings, Unterstützer und das Formular "Work with YSKAR". Schlüssel, darunter "  en:" und "  de:".
+
+nav.listings
+  en: Listings
+  de: Listings
+nav.listings.d
+  en: Where YSKAR is listed, and who supports it
+  de: Wo YSKAR gelistet ist und wer es unterstützt
+title.listings
+  en: Listings and supporters
+  de: Listings und Unterstützer
+
+# Band im Einstieg der Startseite
+home.listed.k
+  en: Listed on
+  de: Gelistet bei
+home.listed.all
+  en: All listings
+  de: Alle Listings
+home.listed.aria
+  en: Where YSKAR is listed
+  de: Wo YSKAR gelistet ist
+
+# Seite
+list.h1
+  en: Where YSKAR is listed.
+  de: Wo YSKAR gelistet ist.
+list.lead
+  en: Independent sites that list YSKAR, and the projects and services that support it. None of them is an exchange, and none of them sets a price for YSR.
+  de: Unabhängige Seiten, die YSKAR führen, und die Projekte und Dienste, die es unterstützen. Keine davon ist eine Börse, und keine legt einen Preis für YSR fest.
+list.jump
+  en: On this page
+  de: Auf dieser Seite
+
+list.on.h
+  en: Listed on
+  de: Gelistet bei
+list.on.p
+  en: These sites list YSKAR by their own rules and with their own data. A listing is not an endorsement.
+  de: Diese Seiten führen YSKAR nach ihren eigenen Regeln und mit ihren eigenen Daten. Ein Eintrag ist keine Empfehlung.
+list.on.note
+  en: More directories are reviewing YSKAR. A site appears here once its listing is live.
+  de: Weitere Verzeichnisse prüfen YSKAR gerade. Eine Seite erscheint hier, sobald ihr Eintrag live ist.
+list.bs.kind
+  en: Coin information
+  de: Coin-Informationen
+list.bs.p
+  en: The project's profile with its key facts and links. Verified by Blockspot.
+  de: Das Profil des Projekts mit Eckdaten und Links. Von Blockspot verifiziert.
+list.bs.since
+  en: Since 16 November 2026
+  de: Seit 16. November 2026
+list.mb.kind
+  en: Mining directory
+  de: Mining-Verzeichnis
+list.mb.p
+  en: The pools of the network with their hashrate, and the difficulty over time.
+  de: Die Pools des Netzes mit ihrer Hashrate und die Difficulty im Verlauf.
+list.mb.since
+  en: Since 29 October 2026
+  de: Seit 29. Oktober 2026
+
+list.sup.h
+  en: Supporters
+  de: Unterstützer
+list.sup.p
+  en: Projects and services that help YSKAR with their own work. Each one stands here with what it contributes.
+  de: Projekte und Dienste, die YSKAR mit ihrer eigenen Arbeit helfen. Jeder steht hier mit dem, was er beiträgt.
+list.sup.empty.h
+  en: The first names are still to come.
+  de: Die ersten Namen stehen noch aus.
+list.sup.empty.p
+  en: YSKAR is young. If your project or service supports it, this is where it will stand.
+  de: YSKAR ist jung. Wenn dein Projekt oder dein Dienst es unterstützt, steht es hier.
+list.sup.cta
+  en: Become a supporter
+  de: Unterstützer werden
+
+list.form.h
+  en: Work with YSKAR
+  de: Mit YSKAR zusammenarbeiten
+list.form.p
+  en: You run a directory, offer a service or want to tell people about YSKAR? Write to the project here. Your message arrives by email and is read by a person. Nothing is published automatically.
+  de: Du betreibst ein Verzeichnis, bietest einen Dienst an oder willst von YSKAR erzählen? Schreib dem Projekt hier. Deine Nachricht kommt als E-Mail an und wird von einem Menschen gelesen. Automatisch veröffentlicht wird nichts.
+
+# Formular
+form.role.h
+  en: I am writing as
+  de: Ich schreibe als
+form.role.listing
+  en: Listing
+  de: Listing
+form.role.listing.d
+  en: I run a directory, a tracker or an exchange.
+  de: Ich betreibe ein Verzeichnis, einen Tracker oder eine Börse.
+form.role.supporter
+  en: Supporter
+  de: Unterstützer
+form.role.supporter.d
+  en: My project or service supports YSKAR.
+  de: Mein Projekt oder Dienst unterstützt YSKAR.
+form.role.promoter
+  en: Promoter
+  de: Promoter
+form.role.promoter.d
+  en: I want to tell my audience about YSKAR.
+  de: Ich möchte meinem Publikum von YSKAR erzählen.
+
+form.opt
+  en: optional
+  de: freiwillig
+form.name
+  en: Name or project
+  de: Name oder Projekt
+form.site
+  en: Website
+  de: Website
+form.mail
+  en: Email
+  de: E-Mail
+form.handle
+  en: Telegram or X
+  de: Telegram oder X
+form.msg
+  en: Message
+  de: Nachricht
+
+form.l.kind
+  en: Kind of site
+  de: Art der Seite
+form.l.kind.0
+  en: Please choose
+  de: Bitte wählen
+form.l.kind.1
+  en: Coin information
+  de: Coin-Informationen
+form.l.kind.2
+  en: Mining directory or calculator
+  de: Mining-Verzeichnis oder Rechner
+form.l.kind.3
+  en: Exchange
+  de: Börse
+form.l.kind.4
+  en: Wallet or explorer
+  de: Wallet oder Explorer
+form.l.kind.5
+  en: Something else
+  de: Etwas anderes
+form.l.url
+  en: Where YSKAR would appear
+  de: Wo YSKAR erscheinen würde
+form.cost
+  en: Does it cost anything?
+  de: Kostet es etwas?
+form.cost.free
+  en: Free
+  de: Kostenlos
+form.cost.paid
+  en: Paid
+  de: Kostenpflichtig
+form.price
+  en: Price, and what it includes
+  de: Preis und was er enthält
+
+form.s.offer
+  en: What you contribute
+  de: Was du beiträgst
+form.s.logo
+  en: Link to your logo
+  de: Link zu deinem Logo
+form.s.show
+  en: If YSKAR agrees, it may show our name, logo and link on this page.
+  de: Wenn YSKAR zusagt, darf es unseren Namen, unser Logo und unseren Link auf dieser Seite zeigen.
+
+form.p.channels
+  en: Your channels, with links
+  de: Deine Kanäle, mit Links
+form.p.reach
+  en: Audience
+  de: Reichweite
+form.p.reach.ph
+  en: for example 12,000 followers on X
+  de: zum Beispiel 12.000 Follower auf X
+form.p.lang
+  en: Languages
+  de: Sprachen
+form.p.cost
+  en: Paid or unpaid?
+  de: Bezahlt oder unbezahlt?
+form.p.cost.free
+  en: Unpaid
+  de: Unbezahlt
+form.p.cost.paid
+  en: Paid
+  de: Bezahlt
+form.p.rules
+  en: I mark paid posts as paid, and I make no promises about price or profit.
+  de: Ich kennzeichne bezahlte Beiträge als bezahlt und verspreche weder Preis noch Gewinn.
+
+form.send
+  en: Send message
+  de: Nachricht senden
+form.sending
+  en: Sending…
+  de: Wird gesendet…
+form.privacy
+  en: Your details are used only to answer this request and reach the project by email. More in the <a href='#privacy'>privacy notice</a>.
+  de: Deine Angaben werden nur genutzt, um diese Anfrage zu beantworten, und erreichen das Projekt als E-Mail. Mehr im <a href='#privacy'>Datenschutzhinweis</a>.
+form.trap
+  en: Leave this field empty
+  de: Dieses Feld leer lassen
+
+form.err.top
+  en: Something is still missing. Please check the marked fields.
+  de: Es fehlt noch etwas. Bitte prüfe die markierten Felder.
+form.err.req
+  en: Please fill in this field.
+  de: Bitte fülle dieses Feld aus.
+form.err.role
+  en: Please choose one of the three.
+  de: Bitte wähle eine der drei Rollen.
+form.err.choose
+  en: Please choose one.
+  de: Bitte triff eine Auswahl.
+form.err.mail
+  en: Please enter a valid email address.
+  de: Bitte gib eine gültige E-Mail-Adresse ein.
+form.err.url
+  en: Please enter a full address, starting with https://
+  de: Bitte gib eine vollständige Adresse an, beginnend mit https://
+form.err.check
+  en: Please confirm this.
+  de: Bitte bestätige das.
+form.err.send
+  en: The message could not be sent. Please try again in a moment, or write to yskar.official@gmail.com.
+  de: Die Nachricht konnte nicht gesendet werden. Bitte versuch es gleich noch einmal oder schreib an yskar.official@gmail.com.
+form.err.rate
+  en: Too many messages from this connection. Please try again in an hour.
+  de: Zu viele Nachrichten von diesem Anschluss. Bitte versuch es in einer Stunde noch einmal.
+form.done.h
+  en: Thank you. Your message is on its way.
+  de: Danke. Deine Nachricht ist unterwegs.
+form.done.p
+  en: Every request is read. If it fits, you will hear back by email. An entry on this page is not guaranteed.
+  de: Jede Anfrage wird gelesen. Wenn es passt, bekommst du eine Antwort per E-Mail. Ein Eintrag auf dieser Seite ist nicht garantiert.
+form.again
+  en: Write another message
+  de: Weitere Nachricht schreiben

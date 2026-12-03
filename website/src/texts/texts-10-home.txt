@@ -217,14 +217,14 @@ home.ways.more.cta
 
 # Früh
 home.early.say
-  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No listing. No price. This is what early looks like.
-  de: Tag {d}. {n} Knoten. {m} Miner. {p} Pools. {x} Überweisungen. Kein Listing. Kein Preis. So sieht früh aus.
+  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No exchange. No price. This is what early looks like.
+  de: Tag {d}. {n} Knoten. {m} Miner. {p} Pools. {x} Überweisungen. Keine Börse. Kein Preis. So sieht früh aus.
 home.early.note
   en: Nodes and miners as they report themselves. All figures come from the public API.
   de: Knoten und Miner nach eigener Meldung. Alle Zahlen stammen aus der öffentlichen API.
 home.early.p
-  en: A small network, <span data-live='day'></span> days old. YSR is not listed anywhere and has no price; listings are in preparation, with no date and no names. What exists today is a chain that works, software you can run, and room for the people who show up now.
-  de: Ein kleines Netz, <span data-live='day'></span> Tage alt. YSR ist nirgends gelistet und hat keinen Preis; Listings sind in Vorbereitung, ohne Datum und ohne Namen. Was es heute gibt: eine Kette, die läuft, Software, die du starten kannst, und Platz für alle, die jetzt dazukommen.
+  en: A small network, <span data-live='day'></span> days old. YSR is not traded on any exchange and has no price; exchange listings are in preparation, with no date and no names. Independent directories <a href='#listings'>already list YSKAR</a>. What exists today is a chain that works, software you can run, and room for the people who show up now.
+  de: Ein kleines Netz, <span data-live='day'></span> Tage alt. YSR wird an keiner Börse gehandelt und hat keinen Preis; Börsenlistings sind in Vorbereitung, ohne Datum und ohne Namen. Unabhängige Verzeichnisse <a href='#listings'>führen YSKAR bereits</a>. Was es heute gibt: eine Kette, die läuft, Software, die du starten kannst, und Platz für alle, die jetzt dazukommen.
 home.era.h
   en: Era <span data-live='era'></span>
   de: Epoche <span data-live='era'></span>

@@ -1,0 +1,147 @@
+<div class="page" data-page="listings">
+  <section class="pp">
+    <div class="wrap pp__in">
+      <h1 class="t-xl" data-t="list.h1"></h1>
+      <p class="lead" data-t="list.lead"></p>
+      <ol class="jump" data-ta="aria-label:list.jump">
+        <li><a href="#listings-listed" data-t="list.on.h"></a></li>
+        <li><a href="#listings-supporters" data-t="list.sup.h"></a></li>
+        <li><a href="#listings-apply" data-t="list.form.h"></a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="listed">
+    <div class="wrap duo">
+      <div class="duo__a">
+        <h2 class="t-l" data-rise data-t="list.on.h"></h2>
+        <p class="lead" data-rise data-delay="80" data-t="list.on.p"></p>
+      </div>
+      <div data-rise data-delay="120">
+        <div class="lst">
+          <a class="lst__a" href="https://blockspot.io/coin/yskar-ysr/" target="_blank" rel="noopener">
+            <span class="lst__logo"><img src="/assets/img/listed-blockspot.svg" alt="Blockspot" width="160" height="42"></span>
+            <span class="lst__txt"><b data-t="list.bs.kind"></b><span data-t="list.bs.p"></span><small data-t="list.bs.since"></small></span>
+            <svg class="i-out" aria-hidden="true"><use href="#i-out"/></svg>
+          </a>
+          <a class="lst__a" href="https://miningboard.com/mining/yskar" target="_blank" rel="noopener">
+            <span class="lst__logo"><img src="/assets/img/listed-miningboard.svg" alt="MiningBoard" width="158" height="38"></span>
+            <span class="lst__txt"><b data-t="list.mb.kind"></b><span data-t="list.mb.p"></span><small data-t="list.mb.since"></small></span>
+            <svg class="i-out" aria-hidden="true"><use href="#i-out"/></svg>
+          </a>
+        </div>
+        <p class="lst__note micro faint" data-t="list.on.note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="supporters">
+    <div class="wrap duo">
+      <div class="duo__a">
+        <h2 class="t-l" data-rise data-t="list.sup.h"></h2>
+        <p class="lead" data-rise data-delay="80" data-t="list.sup.p"></p>
+      </div>
+      <div data-rise data-delay="120">
+        <div class="lst" id="sup-list">
+          <div class="lst__empty">
+            <h3 class="t-m" data-t="list.sup.empty.h"></h3>
+            <p data-t="list.sup.empty.p"></p>
+            <a class="more" href="#listings-apply" data-role-pick="supporter" data-t="list.sup.cta"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="apply">
+    <div class="wrap duo">
+      <div class="duo__a wf__intro">
+        <h2 class="t-l" data-rise data-t="list.form.h"></h2>
+        <p class="lead" data-rise data-delay="80" data-t="list.form.p"></p>
+      </div>
+      <div class="wf" id="wf" data-rise data-delay="120">
+        <form class="wf__form" id="wf-form" novalidate>
+          <fieldset class="wf__roles" data-field="role">
+            <legend class="wf__l" data-t="form.role.h"></legend>
+            <label class="wf__role"><input type="radio" name="role" value="listing"><span class="wf__role-t"><b data-t="form.role.listing"></b><small data-t="form.role.listing.d"></small></span><i class="wf__dot" aria-hidden="true"></i></label>
+            <label class="wf__role"><input type="radio" name="role" value="supporter"><span class="wf__role-t"><b data-t="form.role.supporter"></b><small data-t="form.role.supporter.d"></small></span><i class="wf__dot" aria-hidden="true"></i></label>
+            <label class="wf__role"><input type="radio" name="role" value="promoter"><span class="wf__role-t"><b data-t="form.role.promoter"></b><small data-t="form.role.promoter.d"></small></span><i class="wf__dot" aria-hidden="true"></i></label>
+            <p class="wf__err" data-err hidden></p>
+          </fieldset>
+
+          <div class="wf__rest" id="wf-rest" hidden>
+            <div class="wf__grid">
+              <label class="wf__f" data-field="name"><span class="wf__l" data-t="form.name"></span><input type="text" name="name" autocomplete="organization" maxlength="120" data-req><span class="wf__err" data-err hidden></span></label>
+              <label class="wf__f" data-field="site"><span class="wf__l" data-t="form.site"></span><input type="url" name="site" inputmode="url" autocomplete="url" placeholder="https://" maxlength="200" data-req data-url><span class="wf__err" data-err hidden></span></label>
+              <label class="wf__f" data-field="mail"><span class="wf__l" data-t="form.mail"></span><input type="email" name="mail" autocomplete="email" maxlength="160" data-req data-mail><span class="wf__err" data-err hidden></span></label>
+              <label class="wf__f" data-field="handle"><span class="wf__l"><span data-t="form.handle"></span> <i data-t="form.opt"></i></span><input type="text" name="handle" maxlength="80"></label>
+            </div>
+
+            <div class="wf__part" data-part="listing" hidden>
+              <div class="wf__grid">
+                <label class="wf__f" data-field="l_kind"><span class="wf__l" data-t="form.l.kind"></span>
+                  <span class="wf__sel"><select name="l_kind" data-req>
+                    <option value="" data-t="form.l.kind.0"></option>
+                    <option value="Coin information" data-t="form.l.kind.1"></option>
+                    <option value="Mining directory or calculator" data-t="form.l.kind.2"></option>
+                    <option value="Exchange" data-t="form.l.kind.3"></option>
+                    <option value="Wallet or explorer" data-t="form.l.kind.4"></option>
+                    <option value="Something else" data-t="form.l.kind.5"></option>
+                  </select><svg aria-hidden="true"><use href="#i-down"/></svg></span>
+                  <span class="wf__err" data-err hidden></span></label>
+                <label class="wf__f" data-field="l_url"><span class="wf__l"><span data-t="form.l.url"></span> <i data-t="form.opt"></i></span><input type="url" name="l_url" inputmode="url" placeholder="https://" maxlength="200" data-url><span class="wf__err" data-err hidden></span></label>
+              </div>
+              <fieldset class="wf__pick" data-field="l_cost">
+                <legend class="wf__l" data-t="form.cost"></legend>
+                <div class="wf__pills">
+                  <label><input type="radio" name="l_cost" value="free" data-req><span data-t="form.cost.free"></span></label>
+                  <label><input type="radio" name="l_cost" value="paid" data-req><span data-t="form.cost.paid"></span></label>
+                </div>
+                <p class="wf__err" data-err hidden></p>
+              </fieldset>
+              <label class="wf__f" data-field="l_price" data-when="l_cost=paid" hidden><span class="wf__l" data-t="form.price"></span><input type="text" name="l_price" maxlength="200" data-req><span class="wf__err" data-err hidden></span></label>
+            </div>
+
+            <div class="wf__part" data-part="supporter" hidden>
+              <label class="wf__f" data-field="s_offer"><span class="wf__l" data-t="form.s.offer"></span><textarea name="s_offer" rows="3" maxlength="1200" data-req></textarea><span class="wf__err" data-err hidden></span></label>
+              <label class="wf__f" data-field="s_logo"><span class="wf__l"><span data-t="form.s.logo"></span> <i data-t="form.opt"></i></span><input type="url" name="s_logo" inputmode="url" placeholder="https://" maxlength="300" data-url><span class="wf__err" data-err hidden></span></label>
+              <label class="wf__check" data-field="s_show"><input type="checkbox" name="s_show" value="yes"><i aria-hidden="true"></i><span data-t="form.s.show"></span></label>
+            </div>
+
+            <div class="wf__part" data-part="promoter" hidden>
+              <label class="wf__f" data-field="p_channels"><span class="wf__l" data-t="form.p.channels"></span><textarea name="p_channels" rows="3" maxlength="1200" data-req></textarea><span class="wf__err" data-err hidden></span></label>
+              <div class="wf__grid">
+                <label class="wf__f" data-field="p_reach"><span class="wf__l" data-t="form.p.reach"></span><input type="text" name="p_reach" maxlength="160" data-req data-ta="placeholder:form.p.reach.ph"><span class="wf__err" data-err hidden></span></label>
+                <label class="wf__f" data-field="p_lang"><span class="wf__l" data-t="form.p.lang"></span><input type="text" name="p_lang" maxlength="120" data-req><span class="wf__err" data-err hidden></span></label>
+              </div>
+              <fieldset class="wf__pick" data-field="p_cost">
+                <legend class="wf__l" data-t="form.p.cost"></legend>
+                <div class="wf__pills">
+                  <label><input type="radio" name="p_cost" value="free" data-req><span data-t="form.p.cost.free"></span></label>
+                  <label><input type="radio" name="p_cost" value="paid" data-req><span data-t="form.p.cost.paid"></span></label>
+                </div>
+                <p class="wf__err" data-err hidden></p>
+              </fieldset>
+              <label class="wf__f" data-field="p_price" data-when="p_cost=paid" hidden><span class="wf__l" data-t="form.price"></span><input type="text" name="p_price" maxlength="200" data-req><span class="wf__err" data-err hidden></span></label>
+              <label class="wf__check" data-field="p_rules"><input type="checkbox" name="p_rules" value="yes" data-req><i aria-hidden="true"></i><span data-t="form.p.rules"></span><span class="wf__err" data-err hidden></span></label>
+            </div>
+
+            <label class="wf__f" data-field="msg"><span class="wf__l" data-t="form.msg"></span><textarea name="msg" rows="5" maxlength="3000" data-req></textarea><span class="wf__err" data-err hidden></span></label>
+
+            <div class="wf__trap" aria-hidden="true"><label><span data-t="form.trap"></span><input type="text" name="fax" tabindex="-1" autocomplete="off"></label></div>
+
+            <p class="wf__top" id="wf-top" role="alert" hidden></p>
+            <div class="row wf__send"><button class="btn" type="submit" id="wf-send" data-t="form.send"></button></div>
+            <p class="wf__priv micro faint" data-t="form.privacy"></p>
+          </div>
+        </form>
+        <div class="wf__done" id="wf-done" tabindex="-1" hidden>
+          <h3 class="t-m" data-t="form.done.h"></h3>
+          <p class="lead" data-t="form.done.p"></p>
+          <button type="button" class="more" id="wf-again" data-t="form.again"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!--@include dawn-->
+</div>

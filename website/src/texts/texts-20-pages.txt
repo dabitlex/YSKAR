@@ -394,8 +394,8 @@ coin.f4.p
   en: Every 12,000 blocks the reward is cut in half. The last new YSR appears in block 443,999. After that, miners earn fees only.
   de: Alle 12.000 Blöcke halbiert sich die Belohnung. Der letzte neue YSR entsteht in Block 443.999. Danach verdienen Miner nur noch Gebühren.
 coin.noprice.say
-  en: YSR has no price today. It is not listed anywhere. What it has is a chain that anyone can check.
-  de: YSR hat heute keinen Preis. Es ist nirgends gelistet. Was es hat, ist eine Kette, die jeder nachprüfen kann.
+  en: YSR has no price today. It is not traded on any exchange. What it has is a chain that anyone can check.
+  de: YSR hat heute keinen Preis. Es wird an keiner Börse gehandelt. Was es hat, ist eine Kette, die jeder nachprüfen kann.
 
 # Wallet: Handy-Szene
 wal.phone.alt

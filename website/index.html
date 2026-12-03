@@ -22,12 +22,12 @@
 <link rel="icon" href="/favicon.png?v=4" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=3">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
-<link rel="stylesheet" href="/assets/site.css?v=d7df03c0">
+<link rel="stylesheet" href="/assets/site.css?v=93656b0b">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/hanken-grotesk-latin.woff2?v=38c3847f" crossorigin>
 <link rel="preload" as="image" href="/assets/media/fjord-night-w.webp?v=6a10a1cc" media="(min-aspect-ratio: 4/5)">
 <link rel="preload" as="image" href="/assets/media/fjord-night-p.webp?v=e4a2a63e" media="(max-aspect-ratio: 4/5)">
 <script>(function (d, w) {
-var c = d.documentElement.classList, LANGS = ["en","de","es","pt","fr","it","pl","ru","tr","zh"], TEXTS = {"en":"86b2bfc1","de":"60beacfb","es":"71666b4a","pt":"1fd5db4f","fr":"60d8e84b","it":"d0bb0241","pl":"61247cd0","ru":"b9828ce9","tr":"ec30c625","zh":"55be304d"}, OLD = {"ablauf":"/chain","kette-live":"/network","pruefen":"/#proof","menge":"/ysr#supply","v6":"/chain#v6","fahrplan":"/story#milestones","nutzen":"/start","wallet":"/wallet","adresse":"/explorer","fullnode":"/node","fragen":"/start"}, lang = null, list, i, s;
+var c = d.documentElement.classList, LANGS = ["en","de","es","pt","fr","it","pl","ru","tr","zh"], TEXTS = {"en":"dbe0ce18","de":"a6b11a4b","es":"16b205c1","pt":"8696c2ff","fr":"0c186641","it":"be35a1fb","pl":"870c0320","ru":"6e17eac5","tr":"47124f53","zh":"bc02881a"}, OLD = {"ablauf":"/chain","kette-live":"/network","pruefen":"/#proof","menge":"/ysr#supply","v6":"/chain#v6","fahrplan":"/story#milestones","nutzen":"/start","wallet":"/wallet","adresse":"/explorer","fullnode":"/node","fragen":"/start"}, lang = null, list, i, s;
 function calm(e) { var v = e.viewTransition; if (v) { v.ready.catch(function () {}); v.finished.catch(function () {}); } }
 w.addEventListener('pagereveal', calm); w.addEventListener('pageswap', calm);
 var to = OLD && OLD[(location.hash || '').slice(1)];
@@ -55,7 +55,7 @@ w.YSKAR_EARLY = Promise.all([get('/summary'), get('/blocks?limit=50')]).then(fun
 }
 })(document, window);</script>
 <script src="/assets/data/kette.js" defer></script>
-<script src="/assets/site.js?v=8ba17eeb" defer></script>
+<script src="/assets/site.js?v=6ebd5c06" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -126,6 +126,7 @@ w.YSKAR_EARLY = Promise.all([get('/summary'), get('/blocks?limit=50')]).then(fun
         <p class="menu__h" data-t="nav.g.join">Join in</p>
         <a class="menu__a" href="/community"><span data-t="nav.community">Community</span><small data-t="nav.community.d">Where the project talks and decides</small></a>
         <a class="menu__a" href="/build"><span data-t="nav.build">Build</span><small data-t="nav.build.d">Open code, a public API, proposals</small></a>
+        <a class="menu__a" href="/listings"><span data-t="nav.listings">Listings</span><small data-t="nav.listings.d">Where YSKAR is listed, and who supports it</small></a>
         <a class="menu__a" href="/story"><span data-t="nav.story">Story and next steps</span><small data-t="nav.story.d">From block 0 to today, and what comes after</small></a>
         <a class="menu__a" href="/whitepaper"><span data-t="foot.whitepaper">White paper</span><small data-t="nav.paper.d">The system as it is implemented</small></a>
       </div>
@@ -172,6 +173,13 @@ w.YSKAR_EARLY = Promise.all([get('/summary'), get('/blocks?limit=50')]).then(fun
         </div>
       </div>
       <p class="hero__note wrap"><span class="hero__note-in"><span class="tick__dot" aria-hidden="true"></span><span data-live="heroLine"></span></span></p>
+      <a class="listed" href="/listings" data-ta="aria-label:home.listed.aria" aria-label="Where YSKAR is listed">
+        <span class="wrap listed__in">
+          <span class="listed__k" data-t="home.listed.k">Listed on</span>
+          <span class="listed__set"><img src="/assets/img/listed-blockspot.svg" alt="Blockspot" width="84" height="22"><img src="/assets/img/listed-miningboard.svg" alt="MiningBoard" width="91" height="22"></span>
+          <span class="listed__all"><span data-t="home.listed.all">All listings</span><svg class="i-out listed__go" aria-hidden="true"><use href="#i-out"/></svg></span>
+        </span>
+      </a>
     </div>
 
     <div class="manifesto wrap">
@@ -328,7 +336,7 @@ w.YSKAR_EARLY = Promise.all([get('/summary'), get('/blocks?limit=50')]).then(fun
       <p class="early__say t-xl lit" data-lit data-say="home.early.say"></p>
       <p class="early__note micro faint" data-t="home.early.note">Nodes and miners as they report themselves. All figures come from the public API.</p>
       <div class="early__cols">
-        <p class="lead" data-rise data-t="home.early.p">A small network, <span data-live='day'></span> days old. YSR is not listed anywhere and has no price; listings are in preparation, with no date and no names. What exists today is a chain that works, software you can run, and room for the people who show up now.</p>
+        <p class="lead" data-rise data-t="home.early.p">A small network, <span data-live='day'></span> days old. YSR is not traded on any exchange and has no price; exchange listings are in preparation, with no date and no names. Independent directories <a href='/listings'>already list YSKAR</a>. What exists today is a chain that works, software you can run, and room for the people who show up now.</p>
         <div class="era" data-rise data-delay="90">
           <p class="t-s" data-t="home.era.h">Era <span data-live='era'></span></p>
           <div class="era__bar" aria-hidden="true"><i data-era-fill></i></div>
@@ -405,6 +413,7 @@ w.YSKAR_EARLY = Promise.all([get('/summary'), get('/blocks?limit=50')]).then(fun
         <p class="foot__h" data-t="nav.g.join">Join in</p>
         <a href="/community" data-t="nav.community">Community</a>
         <a href="/build" data-t="nav.build">Build</a>
+        <a href="/listings" data-t="nav.listings">Listings</a>
         <a href="/story" data-t="nav.story">Story and next steps</a>
         <a href="/whitepaper" data-t="foot.whitepaper">White paper</a>
       </div>

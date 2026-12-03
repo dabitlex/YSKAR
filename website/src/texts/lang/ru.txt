@@ -443,14 +443,14 @@ home.ways.more.cta
   en: For developers
   ru: Для разработчиков
 home.early.say
-  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No listing. No price. This is what early looks like.
-  ru: День {d}. Узлов: {n}. Майнеров: {m}. Пулов: {p}. Переводов: {x}. Ни листинга. Ни цены. Так выглядит самое начало.
+  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No exchange. No price. This is what early looks like.
+  ru: День {d}. Узлов: {n}. Майнеров: {m}. Пулов: {p}. Переводов: {x}. Ни биржи. Ни цены. Так выглядит самое начало.
 home.early.note
   en: Nodes and miners as they report themselves. All figures come from the public API.
   ru: Узлы и майнеры по их собственным сообщениям. Все цифры взяты из публичного API.
 home.early.p
-  en: A small network, <span data-live='day'></span> days old. YSR is not listed anywhere and has no price; listings are in preparation, with no date and no names. What exists today is a chain that works, software you can run, and room for the people who show up now.
-  ru: Небольшая сеть, идёт её <span data-live='day'></span>-й день. YSR нигде не торгуется и не имеет цены; листинги готовятся, без дат и без названий. Сегодня есть работающая цепочка, программы, которые можно запустить, и место для тех, кто приходит сейчас.
+  en: A small network, <span data-live='day'></span> days old. YSR is not traded on any exchange and has no price; exchange listings are in preparation, with no date and no names. Independent directories <a href='#listings'>already list YSKAR</a>. What exists today is a chain that works, software you can run, and room for the people who show up now.
+  ru: Небольшая сеть, идёт её <span data-live='day'></span>-й день. YSR не торгуется ни на одной бирже и не имеет цены; листинги на биржах готовятся, без дат и без названий. Независимые каталоги <a href='#listings'>уже размещают YSKAR</a>. Сегодня есть работающая цепочка, программы, которые можно запустить, и место для тех, кто приходит сейчас.
 home.era.h
   en: Era <span data-live='era'></span>
   ru: Эпоха <span data-live='era'></span>
@@ -854,8 +854,8 @@ coin.f4.p
   en: Every 12,000 blocks the reward is cut in half. The last new YSR appears in block 443,999. After that, miners earn fees only.
   ru: Каждые 12 000 блоков награда сокращается вдвое. Последний новый YSR появится в блоке 443 999. После этого майнеры получают только комиссии.
 coin.noprice.say
-  en: YSR has no price today. It is not listed anywhere. What it has is a chain that anyone can check.
-  ru: Сегодня у YSR нет цены. Он нигде не торгуется. Зато у него есть цепочка, которую может проверить любой.
+  en: YSR has no price today. It is not traded on any exchange. What it has is a chain that anyone can check.
+  ru: Сегодня у YSR нет цены. Он не торгуется ни на одной бирже. Зато у него есть цепочка, которую может проверить любой.
 wal.phone.alt
   en: A phone showing real screens of the YSKAR Wallet, one after another.
   ru: Телефон, на котором один за другим показаны настоящие экраны YSKAR Wallet.
@@ -4483,3 +4483,236 @@ home.how.3.p
 dev.api.down
   en: The request failed ({why}). The API is not answering from here right now.
   ru: Запрос не удался ({why}). API сейчас отсюда не отвечает.
+
+# Listings, Unterstützer und das Formular "Work with YSKAR"
+nav.listings
+  en: Listings
+  ru: Листинги
+nav.listings.d
+  en: Where YSKAR is listed, and who supports it
+  ru: Где представлен YSKAR и кто его поддерживает
+title.listings
+  en: Listings and supporters
+  ru: Листинги и сторонники
+home.listed.k
+  en: Listed on
+  ru: Представлен на
+home.listed.all
+  en: All listings
+  ru: Все листинги
+home.listed.aria
+  en: Where YSKAR is listed
+  ru: Где представлен YSKAR
+list.h1
+  en: Where YSKAR is listed.
+  ru: Где представлен YSKAR.
+list.lead
+  en: Independent sites that list YSKAR, and the projects and services that support it. None of them is an exchange, and none of them sets a price for YSR.
+  ru: Независимые сайты, на которых представлен YSKAR, а также проекты и сервисы, которые его поддерживают. Ни один из них не является биржей, и ни один не устанавливает цену YSR.
+list.jump
+  en: On this page
+  ru: На этой странице
+list.on.h
+  en: Listed on
+  ru: Представлен на
+list.on.p
+  en: These sites list YSKAR by their own rules and with their own data. A listing is not an endorsement.
+  ru: Эти сайты размещают YSKAR по своим правилам и со своими данными. Размещение не является рекомендацией.
+list.on.note
+  en: More directories are reviewing YSKAR. A site appears here once its listing is live.
+  ru: Другие каталоги сейчас рассматривают YSKAR. Сайт появляется здесь, когда страница на нём опубликована.
+list.bs.kind
+  en: Coin information
+  ru: Информация о монете
+list.bs.p
+  en: The project's profile with its key facts and links. Verified by Blockspot.
+  ru: Профиль проекта с основными данными и ссылками. Подтверждён Blockspot.
+list.bs.since
+  en: Since 16 November 2026
+  ru: С 16 ноября 2026 года
+list.mb.kind
+  en: Mining directory
+  ru: Каталог майнинга
+list.mb.p
+  en: The pools of the network with their hashrate, and the difficulty over time.
+  ru: Пулы сети с их хешрейтом и сложность во времени.
+list.mb.since
+  en: Since 29 October 2026
+  ru: С 29 октября 2026 года
+list.sup.h
+  en: Supporters
+  ru: Сторонники
+list.sup.p
+  en: Projects and services that help YSKAR with their own work. Each one stands here with what it contributes.
+  ru: Проекты и сервисы, которые помогают YSKAR своей работой. Каждый указан здесь вместе с тем, что он делает.
+list.sup.empty.h
+  en: The first names are still to come.
+  ru: Первые имена ещё впереди.
+list.sup.empty.p
+  en: YSKAR is young. If your project or service supports it, this is where it will stand.
+  ru: YSKAR молод. Если твой проект или сервис его поддерживает, его место здесь.
+list.sup.cta
+  en: Become a supporter
+  ru: Стать сторонником
+list.form.h
+  en: Work with YSKAR
+  ru: Сотрудничество с YSKAR
+list.form.p
+  en: You run a directory, offer a service or want to tell people about YSKAR? Write to the project here. Your message arrives by email and is read by a person. Nothing is published automatically.
+  ru: Ведёшь каталог, предлагаешь сервис или хочешь рассказать о YSKAR своей аудитории? Напиши проекту здесь. Сообщение приходит по электронной почте, и его читает человек. Автоматически ничего не публикуется.
+form.role.h
+  en: I am writing as
+  ru: Я пишу как
+form.role.listing
+  en: Listing
+  ru: Листинг
+form.role.listing.d
+  en: I run a directory, a tracker or an exchange.
+  ru: Я веду каталог, трекер или биржу.
+form.role.supporter
+  en: Supporter
+  ru: Сторонник
+form.role.supporter.d
+  en: My project or service supports YSKAR.
+  ru: Мой проект или сервис поддерживает YSKAR.
+form.role.promoter
+  en: Promoter
+  ru: Промоутер
+form.role.promoter.d
+  en: I want to tell my audience about YSKAR.
+  ru: Я хочу рассказать о YSKAR своей аудитории.
+form.opt
+  en: optional
+  ru: необязательно
+form.name
+  en: Name or project
+  ru: Имя или проект
+form.site
+  en: Website
+  ru: Сайт
+form.mail
+  en: Email
+  ru: Электронная почта
+form.handle
+  en: Telegram or X
+  ru: Telegram или X
+form.msg
+  en: Message
+  ru: Сообщение
+form.l.kind
+  en: Kind of site
+  ru: Тип сайта
+form.l.kind.0
+  en: Please choose
+  ru: Выбери вариант
+form.l.kind.1
+  en: Coin information
+  ru: Информация о монете
+form.l.kind.2
+  en: Mining directory or calculator
+  ru: Каталог или калькулятор майнинга
+form.l.kind.3
+  en: Exchange
+  ru: Биржа
+form.l.kind.4
+  en: Wallet or explorer
+  ru: Кошелёк или explorer
+form.l.kind.5
+  en: Something else
+  ru: Другое
+form.l.url
+  en: Where YSKAR would appear
+  ru: Где появится YSKAR
+form.cost
+  en: Does it cost anything?
+  ru: Это платно?
+form.cost.free
+  en: Free
+  ru: Бесплатно
+form.cost.paid
+  en: Paid
+  ru: Платно
+form.price
+  en: Price, and what it includes
+  ru: Цена и что в неё входит
+form.s.offer
+  en: What you contribute
+  ru: Что ты делаешь для YSKAR
+form.s.logo
+  en: Link to your logo
+  ru: Ссылка на твой логотип
+form.s.show
+  en: If YSKAR agrees, it may show our name, logo and link on this page.
+  ru: Если YSKAR согласится, он может показать на этой странице наше название, логотип и ссылку.
+form.p.channels
+  en: Your channels, with links
+  ru: Твои каналы со ссылками
+form.p.reach
+  en: Audience
+  ru: Аудитория
+form.p.reach.ph
+  en: for example 12,000 followers on X
+  ru: например, 12 000 подписчиков в X
+form.p.lang
+  en: Languages
+  ru: Языки
+form.p.cost
+  en: Paid or unpaid?
+  ru: Платно или бесплатно?
+form.p.cost.free
+  en: Unpaid
+  ru: Бесплатно
+form.p.cost.paid
+  en: Paid
+  ru: Платно
+form.p.rules
+  en: I mark paid posts as paid, and I make no promises about price or profit.
+  ru: Я помечаю оплаченные публикации как оплаченные и не даю обещаний о цене или прибыли.
+form.send
+  en: Send message
+  ru: Отправить сообщение
+form.sending
+  en: Sending…
+  ru: Отправка…
+form.privacy
+  en: Your details are used only to answer this request and reach the project by email. More in the <a href='#privacy'>privacy notice</a>.
+  ru: Твои данные используются только для ответа на этот запрос и приходят проекту по электронной почте. Подробнее в <a href='#privacy'>политике конфиденциальности</a>.
+form.trap
+  en: Leave this field empty
+  ru: Оставь это поле пустым
+form.err.top
+  en: Something is still missing. Please check the marked fields.
+  ru: Чего-то ещё не хватает. Проверь отмеченные поля.
+form.err.req
+  en: Please fill in this field.
+  ru: Заполни это поле.
+form.err.role
+  en: Please choose one of the three.
+  ru: Выбери один из трёх вариантов.
+form.err.choose
+  en: Please choose one.
+  ru: Выбери один вариант.
+form.err.mail
+  en: Please enter a valid email address.
+  ru: Укажи действующий адрес электронной почты.
+form.err.url
+  en: Please enter a full address, starting with https://
+  ru: Укажи полный адрес, начинающийся с https://
+form.err.check
+  en: Please confirm this.
+  ru: Подтверди это.
+form.err.send
+  en: The message could not be sent. Please try again in a moment, or write to yskar.official@gmail.com.
+  ru: Не удалось отправить сообщение. Попробуй ещё раз чуть позже или напиши на yskar.official@gmail.com.
+form.err.rate
+  en: Too many messages from this connection. Please try again in an hour.
+  ru: Слишком много сообщений с этого подключения. Попробуй ещё раз через час.
+form.done.h
+  en: Thank you. Your message is on its way.
+  ru: Спасибо. Твоё сообщение уже в пути.
+form.done.p
+  en: Every request is read. If it fits, you will hear back by email. An entry on this page is not guaranteed.
+  ru: Каждый запрос читают. Если он подходит, ответ придёт по электронной почте. Размещение на этой странице не гарантируется.
+form.again
+  en: Write another message
+  ru: Написать ещё одно сообщение

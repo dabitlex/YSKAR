@@ -443,14 +443,14 @@ home.ways.more.cta
   en: For developers
   pl: Dla deweloperów
 home.early.say
-  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No listing. No price. This is what early looks like.
+  en: Day {d}. {n} nodes. {m} miners. {p} pools. {x} transfers. No exchange. No price. This is what early looks like.
   pl: Dzień {d}. Węzłów: {n}. Minerów: {m}. Pooli: {p}. Przelewów: {x}. Bez notowań. Bez ceny. Tak wygląda początek.
 home.early.note
   en: Nodes and miners as they report themselves. All figures come from the public API.
   pl: Węzły i minerzy według tego, jak sami się zgłaszają. Wszystkie liczby pochodzą z publicznego API.
 home.early.p
-  en: A small network, <span data-live='day'></span> days old. YSR is not listed anywhere and has no price; listings are in preparation, with no date and no names. What exists today is a chain that works, software you can run, and room for the people who show up now.
-  pl: Mała sieć, która ma <span data-live='day'></span> dni. YSR nie jest nigdzie notowany i nie ma ceny; notowania są w przygotowaniu, bez daty i bez nazw. Dziś istnieje łańcuch, który działa, oprogramowanie, które możesz uruchomić, i miejsce dla tych, którzy pojawiają się teraz.
+  en: A small network, <span data-live='day'></span> days old. YSR is not traded on any exchange and has no price; exchange listings are in preparation, with no date and no names. Independent directories <a href='#listings'>already list YSKAR</a>. What exists today is a chain that works, software you can run, and room for the people who show up now.
+  pl: Mała sieć, która ma <span data-live='day'></span> dni. YSR nie jest notowany na żadnej giełdzie i nie ma ceny; notowania giełdowe są w przygotowaniu, bez daty i bez nazw. Niezależne katalogi <a href='#listings'>już wymieniają YSKAR</a>. Dziś istnieje łańcuch, który działa, oprogramowanie, które możesz uruchomić, i miejsce dla tych, którzy pojawiają się teraz.
 home.era.h
   en: Era <span data-live='era'></span>
   pl: Era <span data-live='era'></span>
@@ -854,8 +854,8 @@ coin.f4.p
   en: Every 12,000 blocks the reward is cut in half. The last new YSR appears in block 443,999. After that, miners earn fees only.
   pl: Co 12 000 bloków nagroda jest zmniejszana o połowę. Ostatni nowy YSR pojawi się w bloku 443 999. Potem minerzy zarabiają już tylko na opłatach.
 coin.noprice.say
-  en: YSR has no price today. It is not listed anywhere. What it has is a chain that anyone can check.
-  pl: YSR nie ma dziś ceny. Nie jest nigdzie notowany. Ma za to łańcuch, który każdy może sprawdzić.
+  en: YSR has no price today. It is not traded on any exchange. What it has is a chain that anyone can check.
+  pl: YSR nie ma dziś ceny. Nie jest notowany na żadnej giełdzie. Ma za to łańcuch, który każdy może sprawdzić.
 wal.phone.alt
   en: A phone showing real screens of the YSKAR Wallet, one after another.
   pl: Telefon pokazujący prawdziwe ekrany YSKAR Wallet, jeden po drugim.
@@ -4471,3 +4471,236 @@ home.how.3.p
 dev.api.down
   en: The request failed ({why}). The API is not answering from here right now.
   pl: Zapytanie nie powiodło się ({why}). API nie odpowiada stąd w tej chwili.
+
+# Listings, Unterstützer und das Formular "Work with YSKAR"
+nav.listings
+  en: Listings
+  pl: Listingi
+nav.listings.d
+  en: Where YSKAR is listed, and who supports it
+  pl: Gdzie YSKAR jest wymieniony i kto go wspiera
+title.listings
+  en: Listings and supporters
+  pl: Listingi i wspierający
+home.listed.k
+  en: Listed on
+  pl: Wymieniony w
+home.listed.all
+  en: All listings
+  pl: Wszystkie listingi
+home.listed.aria
+  en: Where YSKAR is listed
+  pl: Gdzie YSKAR jest wymieniony
+list.h1
+  en: Where YSKAR is listed.
+  pl: Gdzie YSKAR jest wymieniony.
+list.lead
+  en: Independent sites that list YSKAR, and the projects and services that support it. None of them is an exchange, and none of them sets a price for YSR.
+  pl: Niezależne serwisy, które wymieniają YSKAR, oraz projekty i usługi, które go wspierają. Żaden z nich nie jest giełdą i żaden nie ustala ceny YSR.
+list.jump
+  en: On this page
+  pl: Na tej stronie
+list.on.h
+  en: Listed on
+  pl: Wymieniony w
+list.on.p
+  en: These sites list YSKAR by their own rules and with their own data. A listing is not an endorsement.
+  pl: Te serwisy wymieniają YSKAR według własnych zasad i na podstawie własnych danych. Wpis nie jest rekomendacją.
+list.on.note
+  en: More directories are reviewing YSKAR. A site appears here once its listing is live.
+  pl: Kolejne katalogi sprawdzają YSKAR. Serwis pojawia się tutaj, gdy jego wpis jest już opublikowany.
+list.bs.kind
+  en: Coin information
+  pl: Informacje o monecie
+list.bs.p
+  en: The project's profile with its key facts and links. Verified by Blockspot.
+  pl: Profil projektu z najważniejszymi danymi i linkami. Zweryfikowany przez Blockspot.
+list.bs.since
+  en: Since 16 November 2026
+  pl: Od 16 listopada 2026
+list.mb.kind
+  en: Mining directory
+  pl: Katalog miningu
+list.mb.p
+  en: The pools of the network with their hashrate, and the difficulty over time.
+  pl: Poole sieci wraz z ich hashrate’em oraz trudność w czasie.
+list.mb.since
+  en: Since 29 October 2026
+  pl: Od 29 października 2026
+list.sup.h
+  en: Supporters
+  pl: Wspierający
+list.sup.p
+  en: Projects and services that help YSKAR with their own work. Each one stands here with what it contributes.
+  pl: Projekty i usługi, które pomagają YSKAR własną pracą. Każdy widnieje tutaj z tym, co wnosi.
+list.sup.empty.h
+  en: The first names are still to come.
+  pl: Pierwsze nazwy dopiero się pojawią.
+list.sup.empty.p
+  en: YSKAR is young. If your project or service supports it, this is where it will stand.
+  pl: YSKAR jest młody. Jeśli Twój projekt lub usługa go wspiera, to jest jego miejsce.
+list.sup.cta
+  en: Become a supporter
+  pl: Zostań wspierającym
+list.form.h
+  en: Work with YSKAR
+  pl: Współpraca z YSKAR
+list.form.p
+  en: You run a directory, offer a service or want to tell people about YSKAR? Write to the project here. Your message arrives by email and is read by a person. Nothing is published automatically.
+  pl: Prowadzisz katalog, oferujesz usługę albo chcesz opowiedzieć o YSKAR swoim odbiorcom? Napisz tutaj do projektu. Twoja wiadomość dociera e-mailem i czyta ją człowiek. Nic nie jest publikowane automatycznie.
+form.role.h
+  en: I am writing as
+  pl: Piszę jako
+form.role.listing
+  en: Listing
+  pl: Listing
+form.role.listing.d
+  en: I run a directory, a tracker or an exchange.
+  pl: Prowadzę katalog, tracker lub giełdę.
+form.role.supporter
+  en: Supporter
+  pl: Wspierający
+form.role.supporter.d
+  en: My project or service supports YSKAR.
+  pl: Mój projekt lub usługa wspiera YSKAR.
+form.role.promoter
+  en: Promoter
+  pl: Promotor
+form.role.promoter.d
+  en: I want to tell my audience about YSKAR.
+  pl: Chcę opowiedzieć o YSKAR moim odbiorcom.
+form.opt
+  en: optional
+  pl: opcjonalnie
+form.name
+  en: Name or project
+  pl: Nazwa lub projekt
+form.site
+  en: Website
+  pl: Strona internetowa
+form.mail
+  en: Email
+  pl: E-mail
+form.handle
+  en: Telegram or X
+  pl: Telegram lub X
+form.msg
+  en: Message
+  pl: Wiadomość
+form.l.kind
+  en: Kind of site
+  pl: Rodzaj serwisu
+form.l.kind.0
+  en: Please choose
+  pl: Wybierz
+form.l.kind.1
+  en: Coin information
+  pl: Informacje o monecie
+form.l.kind.2
+  en: Mining directory or calculator
+  pl: Katalog lub kalkulator miningu
+form.l.kind.3
+  en: Exchange
+  pl: Giełda
+form.l.kind.4
+  en: Wallet or explorer
+  pl: Portfel lub explorer
+form.l.kind.5
+  en: Something else
+  pl: Coś innego
+form.l.url
+  en: Where YSKAR would appear
+  pl: Gdzie pojawiłby się YSKAR
+form.cost
+  en: Does it cost anything?
+  pl: Czy to coś kosztuje?
+form.cost.free
+  en: Free
+  pl: Bezpłatnie
+form.cost.paid
+  en: Paid
+  pl: Płatnie
+form.price
+  en: Price, and what it includes
+  pl: Cena i co obejmuje
+form.s.offer
+  en: What you contribute
+  pl: Co wnosisz
+form.s.logo
+  en: Link to your logo
+  pl: Link do Twojego logo
+form.s.show
+  en: If YSKAR agrees, it may show our name, logo and link on this page.
+  pl: Jeśli YSKAR się zgodzi, może pokazać na tej stronie naszą nazwę, logo i link.
+form.p.channels
+  en: Your channels, with links
+  pl: Twoje kanały, z linkami
+form.p.reach
+  en: Audience
+  pl: Zasięg
+form.p.reach.ph
+  en: for example 12,000 followers on X
+  pl: na przykład 12 000 obserwujących na X
+form.p.lang
+  en: Languages
+  pl: Języki
+form.p.cost
+  en: Paid or unpaid?
+  pl: Płatnie czy bezpłatnie?
+form.p.cost.free
+  en: Unpaid
+  pl: Bezpłatnie
+form.p.cost.paid
+  en: Paid
+  pl: Płatnie
+form.p.rules
+  en: I mark paid posts as paid, and I make no promises about price or profit.
+  pl: Oznaczam płatne publikacje jako płatne i nie składam obietnic co do ceny ani zysku.
+form.send
+  en: Send message
+  pl: Wyślij wiadomość
+form.sending
+  en: Sending…
+  pl: Wysyłanie…
+form.privacy
+  en: Your details are used only to answer this request and reach the project by email. More in the <a href='#privacy'>privacy notice</a>.
+  pl: Twoje dane służą wyłącznie do odpowiedzi na to zgłoszenie i trafiają do projektu e-mailem. Więcej w <a href='#privacy'>informacji o prywatności</a>.
+form.trap
+  en: Leave this field empty
+  pl: Zostaw to pole puste
+form.err.top
+  en: Something is still missing. Please check the marked fields.
+  pl: Czegoś jeszcze brakuje. Sprawdź zaznaczone pola.
+form.err.req
+  en: Please fill in this field.
+  pl: Wypełnij to pole.
+form.err.role
+  en: Please choose one of the three.
+  pl: Wybierz jedną z trzech ról.
+form.err.choose
+  en: Please choose one.
+  pl: Wybierz jedną opcję.
+form.err.mail
+  en: Please enter a valid email address.
+  pl: Podaj poprawny adres e-mail.
+form.err.url
+  en: Please enter a full address, starting with https://
+  pl: Podaj pełny adres, zaczynający się od https://
+form.err.check
+  en: Please confirm this.
+  pl: Potwierdź to.
+form.err.send
+  en: The message could not be sent. Please try again in a moment, or write to yskar.official@gmail.com.
+  pl: Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę albo napisz na yskar.official@gmail.com.
+form.err.rate
+  en: Too many messages from this connection. Please try again in an hour.
+  pl: Zbyt wiele wiadomości z tego połączenia. Spróbuj ponownie za godzinę.
+form.done.h
+  en: Thank you. Your message is on its way.
+  pl: Dziękujemy. Twoja wiadomość jest w drodze.
+form.done.p
+  en: Every request is read. If it fits, you will hear back by email. An entry on this page is not guaranteed.
+  pl: Każde zgłoszenie jest czytane. Jeśli pasuje, dostaniesz odpowiedź e-mailem. Wpis na tej stronie nie jest gwarantowany.
+form.again
+  en: Write another message
+  pl: Napisz kolejną wiadomość
