@@ -16,7 +16,7 @@ import { MiningServer, type ServerOptionen } from '../src/lib/node/fullnode/Mini
 import { REGTEST } from '../src/lib/core/networks.ts';
 import { encodeAddress } from '../src/lib/core/address.ts';
 import { toHex } from '../src/lib/core/codec.ts';
-import { baueKette, zweig, MINER_A, MINER_B, zeig, type Kette } from './helpers/regtest.ts';
+import { baueKette, zweig, mineBlock, MINER_A, MINER_B, zeig, type Kette } from './helpers/regtest.ts';
 
 const A = encodeAddress(MINER_A);
 const B = encodeAddress(MINER_B);
@@ -297,6 +297,74 @@ test('Ohne bekannten Absender oder mit --api-limits off: keine Lese-Grenze', asy
       assert.equal((await fetch(`${aus.url}/summary`, { headers: { 'x-forwarded-for': '198.51.100.9' } })).status, 200);
     }
   } finally { await ohneAbsender.zu(); await aus.zu(); }
+});
+
+test('Leere Kette beim Start: schon der Genesis-Block wird gemeldet', async () => {
+  const k = await knoten(18_913, 0, 2);
+  const s = await lausche(`${k.url}/events?addresses=${A}`);
+  try {
+    await s.warte(m => m.length >= 1);
+    assert.equal(s.meldungen[0].data.tip, null);
+    k.weiter(2);
+    await s.warte(m => m.filter(x => x.event === 'block').length >= 2);
+    assert.deepEqual(s.meldungen.filter(x => x.event === 'block').map(b => b.data.height), [0, 1]);
+    assert.deepEqual(arten(s.meldungen), ['hello', 'tx', 'block', 'tx', 'block']);
+  } finally { await s.zu(); await k.zu(); }
+});
+
+test('Viele Bloecke werden ueber mehrere Takte verteilt, Reihenfolge bleibt', async () => {
+  const k = await knoten(18_914, 3, 10, { strom: { taktMs: 20, jeTakt: 2 } });
+  const s = await lausche(`${k.url}/events`);
+  try {
+    await s.warte(m => m.length >= 1);
+    k.weiter(7);
+    await s.warte(m => m.filter(x => x.event === 'block').length >= 7);
+    assert.deepEqual(s.meldungen.filter(x => x.event === 'block').map(b => b.data.height), [3, 4, 5, 6, 7, 8, 9]);
+    assert.equal(s.meldungen.some(x => x.event === 'reset'), false);
+  } finally { await s.zu(); await k.zu(); }
+});
+
+test('Pool-Auszahlung: jeder Empfaenger der Coinbase bekommt seine Meldung', async () => {
+  const k = await knoten(18_915, 3, 3);
+  const C = encodeAddress(new Uint8Array(20).fill(0xcc));
+  const s = await lausche(`${k.url}/events?addresses=${C}`);
+  try {
+    await s.warte(m => m.length >= 1);
+    const g = mineBlock({
+      height: 3, prevHash: k.kette.bloecke[2].hash, state: k.kette.state,
+      timestamp: k.kette.zeit, extra: 'pool',
+      anteile: brutto => [{ to: MINER_A, amount: brutto / 2n }, { to: new Uint8Array(20).fill(0xcc), amount: brutto - brutto / 2n }],
+    });
+    k.annehmen(g.body);
+    await s.warte(m => m.some(x => x.event === 'block'));
+    assert.deepEqual(arten(s.meldungen), ['hello', 'tx', 'block']);
+    const tx = s.meldungen[1].data;
+    assert.equal(tx.type, 'coinbase');
+    assert.deepEqual(tx.addresses, [C]);
+    assert.ok(tx.recipients.some((r: any) => r.address === C));
+  } finally { await s.zu(); await k.zu(); }
+});
+
+test('Nachliefern mit Adressen ist begrenzt; ohne Adressen nicht', async () => {
+  const k = await knoten(18_916, 3, 6, { strom: { taktMs: 20, maxNachliefernMitAdressen: 1 } });
+  const erst = await lausche(`${k.url}/events`);
+  await erst.warte(m => m.length >= 1);
+  k.weiter();
+  await erst.warte(m => m.some(x => x.event === 'block'));
+  const letzte = erst.meldungen.find(x => x.event === 'block')!.id!;
+  await erst.zu();
+  k.weiter(2);
+  await new Promise(r => setTimeout(r, 100));
+
+  const mit = await lausche(`${k.url}/events?addresses=${A}&lastEventId=${letzte}`);
+  const ohne = await lausche(`${k.url}/events?lastEventId=${letzte}`);
+  try {
+    await mit.warte(m => m.length >= 2);
+    assert.deepEqual(arten(mit.meldungen), ['hello', 'reset']);
+    assert.equal(mit.meldungen[1].data.reason, 'too_old');
+    await ohne.warte(m => m.filter(x => x.event === 'block').length >= 2);
+    assert.deepEqual(ohne.meldungen.filter(x => x.event === 'block').map(b => b.data.height), [4, 5]);
+  } finally { await mit.zu(); await ohne.zu(); await k.zu(); }
 });
 
 test('Schliessen des Knotens beendet offene Stroeme', async () => {

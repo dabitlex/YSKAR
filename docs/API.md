@@ -130,6 +130,10 @@ have an `id`.
 
 Order is fixed: the `tx` messages of a block come right before its `block` message.
 
+The node looks at its chain once per second and reports up to 10 new blocks at a time; more follow
+in the next second. A branch that is active for less than a second may never be reported. That is
+harmless: it did not stay, so nothing in it counts.
+
 Every 20 seconds without news, the node sends a comment line (`: ping`). It keeps proxies from
 closing a quiet connection; EventSource ignores it.
 
@@ -139,7 +143,7 @@ closing a quiet connection; EventSource ignores it.
 |---|---|
 | `catch_up` | More than 100 new blocks at once, for example after the node caught up. `fromHeight` is the first one not reported |
 | `deep_reorg` | A reorganization deeper than the node remembers |
-| `too_old` | Your `Last-Event-ID` is older than the 256 messages the node keeps |
+| `too_old` | Your `Last-Event-ID` is older than the 256 messages with an id the node keeps. With `addresses`, the node replays at most 32 blocks, because it has to read each of them again |
 | `unknown_event_id` | Your `Last-Event-ID` comes from before a restart of the node, or is not one of its ids |
 
 ### Reconnecting without gaps
@@ -238,6 +242,12 @@ sends `X-Accel-Buffering: no`.
 start). `--api-limits off` switches off the request budget per client. The budget and the limit per
 client only work with `--sender-ip`, because otherwise the node cannot tell clients apart. The limit
 of 500 connections always applies.
+
+With `--sender-ip proxy`, the node trusts the last entry of `X-Forwarded-For`. That is only safe if
+nobody can reach the node except through your proxy, and the proxy appends the client's address to
+that header itself (Caddy does). If the node's port is reachable directly, anyone can write any
+address into the header and spread requests over invented clients. Bind the node to `127.0.0.1`
+(the default) or block its port in the firewall.
 
 Code: `src/lib/node/fullnode/EreignisStrom.ts`, wired up in `MiningServer.ts`. Tests:
 `tests/ereignis-strom.test.ts`.

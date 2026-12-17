@@ -81,6 +81,14 @@ export interface StromOptionen {
   puffer: number;
   /** Mehr neue Bloecke auf einmal werden nicht einzeln gemeldet, sondern als reset. */
   maxNachholen: number;
+  /** So viele neue Bloecke werden je Takt gelesen und gemeldet, der Rest im naechsten. */
+  jeTakt: number;
+  /**
+   * Beim Nachliefern MIT Adressen hoechstens so viele Bloecke. Jeder muss
+   * dafuer ganz gelesen werden; wer sich mit einer alten Kennung immer
+   * wieder verbindet, soll den Knoten nicht damit beschaeftigen koennen.
+   */
+  maxNachliefernMitAdressen: number;
   /** Gleichzeitige Verbindungen insgesamt. */
   maxStroeme: number;
   /** Gleichzeitige Verbindungen je Absender (nur, wenn der Absender bekannt ist). */
@@ -98,6 +106,8 @@ export interface StromOptionen {
 export const STROM_VORGABE: StromOptionen = {
   puffer: 256,
   maxNachholen: 100,
+  jeTakt: 10,
+  maxNachliefernMitAdressen: 32,
   maxStroeme: 500,
   maxJeAbsender: 5,
   maxAdressen: 20,
@@ -124,6 +134,12 @@ interface Meldung {
   hash?: string;
 }
 
+interface Zahlungen {
+  txs: StromTx[];
+  /** Adresse -> Stellen in txs, aufsteigend. */
+  jeAdresse: Map<string, number[]>;
+}
+
 interface Kunde {
   res: ServerResponse;
   absender: string | null;
@@ -142,8 +158,12 @@ export class EreignisStrom {
   private gemeldet: { height: number; hash: string }[] = [];
   private kunden = new Set<Kunde>();
   private uhren: ReturnType<typeof setInterval>[] = [];
-  /** Zahlungen der zuletzt gelesenen Bloecke (Hash -> Zahlungen), wenige. */
-  private zahlungen = new Map<string, StromTx[]>();
+  /**
+   * Zahlungen der zuletzt gelesenen Bloecke (Hash -> Zahlungen), wenige.
+   * Je Block einmal nach Adresse sortiert: Bei vielen Clients prueft sonst
+   * jeder einzeln alle Zahlungen eines grossen Blocks.
+   */
+  private zahlungen = new Map<string, Zahlungen>();
   /** Abgewiesene Verbindungen seit dem Start (fuer /status). */
   abgewiesen = 0;
 
@@ -197,42 +217,50 @@ export class EreignisStrom {
     if (!k) return;
     const oben = this.gemeldet[this.gemeldet.length - 1];
     if (oben && oben.hash === k.hash) return;
-    if (!oben) { this.gemeldet = this.rueckblick(k); return; }
 
-    // Der hoechste gemeldete Block, der noch auf der aktiven Kette liegt.
-    let i = this.gemeldet.length - 1;
-    while (i >= 0 && this.q.hashBei(this.gemeldet[i].height) !== this.gemeldet[i].hash) i--;
+    // Hoehe des letzten Blocks, der gemeldet ist und noch auf der aktiven
+    // Kette liegt. -1: Die Kette war beim Start leer, alles ab 0 ist neu.
+    let basis = -1;
+    if (oben) {
+      let i = this.gemeldet.length - 1;
+      while (i >= 0 && this.q.hashBei(this.gemeldet[i].height) !== this.gemeldet[i].hash) i--;
 
-    if (i < 0) {
-      // Tiefer umgebaut, als wir zurueckblicken: einzeln nicht zu melden.
-      this.melde('reset', { reason: 'deep_reorg', tip: k });
-      this.gemeldet = this.rueckblick(k);
-      return;
+      if (i < 0) {
+        // Tiefer umgebaut, als wir zurueckblicken: einzeln nicht zu melden.
+        this.melde('reset', { reason: 'deep_reorg', tip: k });
+        this.gemeldet = this.rueckblick(k);
+        return;
+      }
+
+      basis = this.gemeldet[i].height;
+      const weg = this.gemeldet.slice(i + 1);
+      if (weg.length) {
+        this.melde('reorg', {
+          forkHeight: basis,
+          removed: weg.slice().reverse(),
+          tip: k,
+        });
+        this.gemeldet = this.gemeldet.slice(0, i + 1);
+      }
     }
 
-    const basis = this.gemeldet[i];
-    const weg = this.gemeldet.slice(i + 1);
-    if (weg.length) {
-      this.melde('reorg', {
-        forkHeight: basis.height,
-        removed: weg.slice().reverse(),
-        tip: k,
-      });
-      this.gemeldet = this.gemeldet.slice(0, i + 1);
-    }
-
-    if (k.height - basis.height > this.o.maxNachholen) {
+    if (k.height - basis > this.o.maxNachholen) {
       // Etwa nach langem Abgleich. Tausend Meldungen hilft niemandem.
-      this.melde('reset', { reason: 'catch_up', fromHeight: basis.height + 1, tip: k });
+      this.melde('reset', { reason: 'catch_up', fromHeight: basis + 1, tip: k });
       this.gemeldet = this.rueckblick(k);
       return;
     }
 
-    for (let h = basis.height + 1; h <= k.height; h++) {
+    /*
+      Hoechstens jeTakt Bloecke auf einmal, der Rest im naechsten Takt.
+      Ein Block mit tausenden Zahlungen kostet beim Lesen Zeit, und in der
+      Zeit nimmt der Knoten nichts anderes an -- keinen Share, keinen Block.
+    */
+    const bis = Math.min(k.height, basis + this.o.jeTakt);
+    for (let h = basis + 1; h <= bis; h++) {
       const b = this.q.block(h);
       if (!b) break;
-      this.zahlungen.set(b.hash, b.txs);
-      while (this.zahlungen.size > 8) this.zahlungen.delete(this.zahlungen.keys().next().value!);
+      this.merkeZahlungen(b.hash, b.txs);
       const { txs: _ohne, ...kurz } = b;
       this.melde('block', kurz, b.height, b.hash);
       this.gemeldet.push({ height: b.height, hash: b.hash });
@@ -279,8 +307,10 @@ export class EreignisStrom {
 
     const kunde: Kunde = { res, absender, adressen };
     this.kunden.add(kunde);
+    // An der ANTWORT: "close" der Anfrage kann schon kommen, wenn sie nur
+    // fertig gelesen ist -- die Verbindung steht dann noch.
     const weg = () => { this.kunden.delete(kunde); };
-    req.on('close', weg);
+    res.on('close', weg);
     res.on('error', weg);
 
     this.schreibe(kunde, 'retry: 5000\n\n');
@@ -302,8 +332,13 @@ export class EreignisStrom {
     const m = /^([0-9a-z]{1,16})-(\d{1,12})$/.exec(letzte);
     const nr = m && m[1] === this.lauf ? Number(m[2]) : null;
     const aeltester = this.meldungen.length ? this.meldungen[0].nr : this.nr + 1;
+    // Mit Adressen muss jeder nachzuliefernde Block ganz gelesen werden.
+    const bloecke = nr === null ? 0
+      : this.meldungen.filter(mm => mm.nr > nr && mm.art === 'block').length;
     // Lueckenlos nur, wenn die Meldung direkt nach "letzte" noch im Puffer liegt.
-    if (nr === null || nr > this.nr || nr + 1 < aeltester) {
+    // Die Nummern eines Laufs sind lueckenlos vergeben: Jede bis this.nr gab es.
+    if (nr === null || nr > this.nr || nr + 1 < aeltester
+        || (kunde.adressen && bloecke > this.o.maxNachliefernMitAdressen)) {
       this.sende(kunde, {
         id: '', nr: 0, art: 'reset',
         daten: { reason: nr === null ? 'unknown_event_id' : 'too_old', tip: this.q.kopf() },
@@ -323,9 +358,13 @@ export class EreignisStrom {
 
   private sende(kunde: Kunde, m: Meldung, mitId: boolean): void {
     if (m.art === 'block' && kunde.adressen && m.hash !== undefined && m.hoehe !== undefined) {
-      for (const tx of this.zahlungenVon(m.hoehe, m.hash)) {
+      const z = this.zahlungenVon(m.hoehe, m.hash);
+      // Nur die Stellen der eigenen Adressen, in Blockreihenfolge, jede einmal.
+      const stellen = new Set<number>();
+      for (const a of kunde.adressen) for (const i of z.jeAdresse.get(a) ?? []) stellen.add(i);
+      for (const i of [...stellen].sort((x, y) => x - y)) {
+        const tx = z.txs[i];
         const beteiligt = beteiligte(tx).filter(a => kunde.adressen!.has(a));
-        if (beteiligt.length === 0) continue;
         this.schreibe(kunde, rahmen(null, 'tx', {
           ...tx, height: m.hoehe, blockHash: m.hash, addresses: beteiligt,
         }));
@@ -334,13 +373,28 @@ export class EreignisStrom {
     this.schreibe(kunde, rahmen(mitId && m.id ? m.id : null, m.art, m.daten));
   }
 
+  private merkeZahlungen(hash: string, txs: StromTx[]): Zahlungen {
+    const jeAdresse = new Map<string, number[]>();
+    txs.forEach((tx, i) => {
+      for (const a of beteiligte(tx)) {
+        const liste = jeAdresse.get(a);
+        if (liste) liste.push(i); else jeAdresse.set(a, [i]);
+      }
+    });
+    const z = { txs, jeAdresse };
+    this.zahlungen.set(hash, z);
+    while (this.zahlungen.size > 8) this.zahlungen.delete(this.zahlungen.keys().next().value!);
+    return z;
+  }
+
   /** Zahlungen eines gemeldeten Blocks -- nur, solange er auf der aktiven Kette liegt. */
-  private zahlungenVon(hoehe: number, hash: string): StromTx[] {
+  private zahlungenVon(hoehe: number, hash: string): Zahlungen {
     const gemerkt = this.zahlungen.get(hash);
     if (gemerkt) return gemerkt;
-    if (this.q.hashBei(hoehe) !== hash) return [];
+    const leer: Zahlungen = { txs: [], jeAdresse: new Map() };
+    if (this.q.hashBei(hoehe) !== hash) return leer;
     const b = this.q.block(hoehe);
-    return b && b.hash === hash ? b.txs : [];
+    return b && b.hash === hash ? this.merkeZahlungen(hash, b.txs) : leer;
   }
 
   private schreibe(kunde: Kunde, text: string): void {
