@@ -205,6 +205,22 @@ export class ChainStore {
     return z ? zuBlock(z as Record<string, unknown>) : null;
   }
 
+  /**
+   * Header der aktiven Kette von `von` bis `bis` (beide einschliesslich),
+   * aufsteigend: die ersten 136 Byte jedes gespeicherten Blocks. SQLite
+   * schneidet sie aus, der Rest des Blocks wird nicht gelesen. Fuer
+   * GET /headers (SPV, docs/SPV_HEADERS.md).
+   */
+  mainHeaders(von: number, bis: number): { height: number; header: Uint8Array }[] {
+    const zeilen = this.db.prepare(
+      'SELECT height, substr(body, 1, 136) AS header FROM blocks '
+      + 'WHERE main_chain = 1 AND height BETWEEN ? AND ? ORDER BY height').all(von, bis);
+    return zeilen.map(z => {
+      const r = z as Record<string, unknown>;
+      return { height: Number(r.height), header: alsBytes(r.header) };
+    });
+  }
+
   /** Kopf der aktiven Kette. */
   mainTip(): StoredBlock | null {
     const z = this.db.prepare(
@@ -298,6 +314,30 @@ export class ChainStore {
     const z = this.db.prepare('SELECT * FROM snapshots WHERE hash = ?').get(hash) as
       Record<string, unknown> | undefined;
     return z ? zuSnapshot(z) : null;
+  }
+
+  /**
+   * Hoehe und Kontenzahl einer Marke, ohne sie zu laden: Die Konten zaehlt
+   * SQLite (json_array_length), es entstehen keine Objekte je Konto. Fuer
+   * Leser, die vor dem teuren getSnapshot() eine Groessengrenze pruefen
+   * (Kontobeweise, ReadApi). null = keine Marke zu diesem Hash.
+   */
+  snapshotKopf(hash: Uint8Array): { height: number; konten: number } | null {
+    // json_array_length liefert fuer JSON, das kein Array ist (Objekt, Zahl,
+    // Text), 0 -- darum zuerst json_type pruefen. Nur ein Array von Konten
+    // ist eine lesbare Marke.
+    let z: { height: number; typ: string | null; n: number | null } | undefined;
+    try {
+      z = this.db.prepare(
+        `SELECT height, json_type(accounts) AS typ,
+                CASE WHEN json_type(accounts) = 'array' THEN json_array_length(accounts) END AS n
+           FROM snapshots WHERE hash = ?`,
+      ).get(hash) as typeof z;
+    } catch {
+      return null;   // unlesbares JSON: als nicht vorhanden behandeln
+    }
+    if (!z || z.typ !== 'array' || z.n === null) return null;
+    return { height: Number(z.height), konten: Number(z.n) };
   }
 
   /**

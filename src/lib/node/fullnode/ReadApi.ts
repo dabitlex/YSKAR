@@ -25,6 +25,11 @@ import { MAX_SUPPLY, rewardAt, TARGET_BLOCK_TIME, UNIT } from '../../core/params
 import { finderName, finderAnzeige } from '../../chain/finderName.ts';
 import { marktlage, position, blockFuerSatz, vorschauInScheiben, type Marktlage } from '../../core/feemarket.ts';
 
+/** Kennung der Antwort von GET /headers (docs/SPV_HEADERS.md). */
+export const KOEPFE_FORMAT = 'yskar-headers-1';
+/** Hoechstens so viele Header je Abruf -- 2.000 x 136 Byte, als Hex rund 550 KB. */
+export const KOEPFE_MAX = 2000;
+
 /** So weit rechnet die Vorschau voraus -- bei vollem Mempool rund 40 Bloecke. */
 export const VORSCHAU_TIEF = 64;
 
@@ -40,6 +45,31 @@ import type { ChainManager } from './ChainManager.ts';
 import type { ChainStore, StoredBlock } from './ChainStore.ts';
 import type { TxPool } from './TxPool.ts';
 import { KettenIndex, hoeheVon, stelleVon, artVon, ART_FUND, ART_POOL } from './kettenIndex.ts';
+import { BeweisBaum } from './beweisBaum.ts';
+import { SNAPSHOT_INTERVAL } from './ChainManager.ts';
+import { smtKey, smtProofToJson } from '../../core/smt.ts';
+import { KONTO_BEWEIS_FORMAT, HEADER_BYTES } from '../../core/kontoBeweis.ts';
+
+/*
+  Kontobeweise an frueheren Hoehen (GET /beweis/konto/<a>?hoehe=h).
+
+  Der Knoten haelt nur den Zustand am Kopf. Fruehere Zustaende gibt es als
+  Zustandsmarken alle SNAPSHOT_INTERVAL Bloecke (ChainManager). Ein Beweis
+  an einer Markenhoehe baut aus der Marke einen Baum -- O(Konten) Hashes --
+  und prueft seine Wurzel gegen den Header. Dazwischen muesste der Knoten
+  Bloecke samt Signaturen nachrechnen; das bietet er oeffentlich NICHT an.
+  Solche Hoehen bekommen 422 hoehe_nicht_verfuegbar, nie still den Kopf.
+
+  Grenzen gegen teure Anfragen: hoechstens BEWEIS_MARKEN_MERKEN gebaute
+  Baeume im Speicher, ein neuer Bau hoechstens alle BEWEIS_BAU_ABSTAND_MS
+  (sonst 503 beschaeftigt), und keine Marke mit mehr als
+  BEWEIS_MARKE_MAX_KONTEN Konten.
+*/
+export const BEWEIS_MARKEN_MERKEN = 2;
+export const BEWEIS_BAU_ABSTAND_MS = 2_000;
+export const BEWEIS_MARKE_MAX_KONTEN = 250_000;
+/** So viele gepruefte Markenkoepfe (Existenz, Groesse) bleiben gemerkt. */
+export const BEWEIS_MARKEN_KOPF_MERKEN = 16;
 
 /**
  * Wie viele Bloecke fuer einen Kontoverlauf hoechstens durchsucht werden.
@@ -66,6 +96,12 @@ export interface ReadTeile {
   knoten?: () => number;
   /** Nur fuer Tests: eine kleinere Suchtiefe als VERLAUF_TIEFE. */
   verlaufTiefe?: number;
+  /** Nur fuer Tests: Abstand zwischen zwei Baum-Bauten aus Marken (Vorgabe BEWEIS_BAU_ABSTAND_MS). */
+  beweisBauAbstandMs?: number;
+  /** Nur fuer Tests: hoechste Kontenzahl einer Marke fuer Beweise (Vorgabe BEWEIS_MARKE_MAX_KONTEN). */
+  beweisMarkeMaxKonten?: number;
+  /** Nur fuer Tests: Uhr in Millisekunden. */
+  jetzt?: () => number;
 }
 
 export class ReadApi {
@@ -118,7 +154,214 @@ export class ReadApi {
     const konto = pfad.match(/^\/account\/(ysr1[a-z0-9]+)$/i);
     if (konto) return this.account(konto[1].toLowerCase());
 
+    if (pfad === '/headers') return this.kopfzeilen(such);
+
+    const beweis = pfad.match(/^\/beweis\/konto\/([^/]+)$/);
+    if (beweis) return this.kontoBeweis(beweis[1], such.get('hoehe'));
+
     return null;
+  }
+
+  // ------------------------------------------------------------ Header
+
+  /**
+   * Rohe 136-Byte-Header der aktiven Kette ab `from`, lueckenlos und
+   * hoechstens KOEPFE_MAX je Abruf (SPV, docs/SPV_HEADERS.md). Der Knoten
+   * liefert nur; pruefen muss der Client selbst (core/kopfKette.ts).
+   */
+  kopfzeilen(such: URLSearchParams): { status: number; body: unknown } {
+    const fromRoh = such.get('from') ?? '0';
+    if (!/^(0|[1-9][0-9]{0,9})$/.test(fromRoh)) return { status: 400, body: { error: 'bad_from' } };
+    const countRoh = such.get('count');
+    if (countRoh !== null && !/^[1-9][0-9]{0,9}$/.test(countRoh)) return { status: 400, body: { error: 'bad_count' } };
+    const from = Number(fromRoh);
+    const count = Math.min(countRoh === null ? KOEPFE_MAX : Number(countRoh), KOEPFE_MAX);
+
+    const tip = this.t.chain.tip();
+    if (!tip) return { status: 404, body: { error: 'not_found', detail: 'Die Kette ist leer.' } };
+
+    const zeilen = from > tip.height ? [] : this.t.store.mainHeaders(from, Math.min(tip.height, from + count - 1));
+    // Nur lueckenlos ab from: eine Luecke (Reorg zwischen zwei Abfragen)
+    // ergaebe eine Folge, die der Client ohnehin ablehnen muesste.
+    const headers: string[] = [];
+    for (let i = 0; i < zeilen.length && zeilen[i].height === from + i; i++) headers.push(toHex(zeilen[i].header));
+    return { status: 200, body: { format: KOEPFE_FORMAT, from, tip: tip.height, tipHash: toHex(tip.hash), headers } };
+  }
+
+  // ------------------------------------------------------- Kontobeweise
+
+  /** Beweisbaum am Kopf, nachgezogen je Anfrage (nur Unterschiede). */
+  private kopfBaum = new BeweisBaum();
+  /** Aus Marken gebaute Baeume: Blockhash (hex) -> Baum. Aelteste zuerst. */
+  private markenBaeume = new Map<string, BeweisBaum>();
+  private letzterMarkenBau = -Infinity;
+  /** Marken (Blockhash hex), die als zu gross erkannt wurden -- nicht erneut zaehlen. */
+  private zuGrosseMarken = new Set<string>();
+  /** Fuer gut befundene Markenkoepfe (Hoehe, Kontenzahl) -- hoechstens BEWEIS_MARKEN_KOPF_MERKEN. */
+  private markenKopf = new Map<string, { height: number; konten: number }>();
+
+  /**
+   * Einschluss- oder Nichteinschlussbeweis eines Kontos gegen die
+   * Zustandswurzel im Header einer Hoehe der aktiven Kette. Format:
+   * docs/SPV_PROOFS.md. Jede Wurzel wird vor der Antwort gegen den Header
+   * geprueft -- passt sie nicht, gibt es 503 und keinen Beweis.
+   */
+  kontoBeweis(adresse: string, hoeheRoh: string | null): { status: number; body: unknown } {
+    const fehler = (status: number, error: string, extra: object = {}) =>
+      ({ status, body: { error, ...extra } });
+
+    let roh: Uint8Array;
+    try { roh = decodeAddress(adresse.toLowerCase()); }
+    catch { return fehler(400, 'bad_address'); }
+
+    const tip = this.t.chain.tip();
+    if (!tip) return fehler(404, 'not_found', { detail: 'Die Kette ist leer.' });
+
+    let hoehe = tip.height;
+    if (hoeheRoh !== null) {
+      if (!/^(0|[1-9][0-9]{0,9})$/.test(hoeheRoh)) return fehler(400, 'bad_height');
+      hoehe = Number(hoeheRoh);
+    }
+    if (hoehe > tip.height) return fehler(404, 'not_found', { tipHeight: tip.height });
+    if (hoehe < this.params.v6Height) {
+      // Vor Fassung 6 ist die Wurzel ein flacher Merkle-Baum, kein SMT.
+      return fehler(422, 'vor_fassung_6', { v6Height: this.params.v6Height });
+    }
+
+    const b = this.t.store.mainAt(hoehe);
+    if (!b || b.height !== hoehe) return fehler(404, 'not_found');
+    const hashHex = toHex(b.hash);
+
+    let baum: BeweisBaum;
+    if (hoehe === tip.height) {
+      // Der gehaltene Zustand muss zum Kopf gehoeren (Kopf und Zustand
+      // wechseln nicht in derselben Anfrage, aber beim Laden kurz schon).
+      if (this.t.chain.height() !== tip.height || toHex(tip.hash) !== hashHex) {
+        return fehler(503, 'zustand_nicht_bereit');
+      }
+      this.kopfBaum.nachziehen(this.t.chain.state());
+      baum = this.kopfBaum;
+    } else {
+      const gemerkt = this.markenBaeume.get(hashHex);
+      if (gemerkt) {
+        baum = gemerkt;
+      } else {
+        const r = this.baumAusMarke(b.hash, hoehe);
+        if ('status' in r) return r;
+        baum = r.baum;
+      }
+    }
+
+    if (toHex(baum.wurzel()) !== toHex(b.stateRoot)) {
+      // Darf nie passieren; wenn doch, lieber keinen Beweis als einen falschen.
+      if (hoehe === tip.height) this.kopfBaum = new BeweisBaum();
+      else this.markenBaeume.delete(hashHex);
+      return fehler(503, 'zustand_weicht_ab');
+    }
+
+    const proof = baum.proof(roh);
+    const included = proof.terminal.type === 'leaf'
+      && toHex(proof.terminal.key) === toHex(smtKey(roh));
+    const konto = included && hoehe === tip.height
+      ? getAccount(this.t.chain.state(), roh)
+      : null;
+    // Den Stand aus dem bewiesenen Wert lesen, nicht aus einer zweiten Quelle.
+    let balance = 0n, nonce = 0n;
+    if (included && proof.terminal.type === 'leaf') {
+      const v = proof.terminal.value;
+      const dv = new DataView(v.buffer, v.byteOffset, v.byteLength);
+      balance = dv.getBigUint64(1, true);
+      nonce = dv.getBigUint64(9, true);
+    }
+    if (konto && (konto.balance !== balance || konto.nonce !== nonce)) {
+      return fehler(503, 'zustand_weicht_ab');
+    }
+
+    return {
+      status: 200,
+      body: {
+        format: KONTO_BEWEIS_FORMAT,
+        network: this.params.network,
+        address: encodeAddress(roh),
+        rawAddress: toHex(roh),
+        key: toHex(smtKey(roh)),
+        height: hoehe,
+        tipHeight: tip.height,
+        blockHash: hashHex,
+        header: toHex(b.body.slice(0, HEADER_BYTES)),
+        stateRoot: toHex(b.stateRoot),
+        included,
+        account: { balance: balance.toString(), nonce: nonce.toString() },
+        proof: smtProofToJson(proof),
+      },
+    };
+  }
+
+  /** Beweisbaum aus der Zustandsmarke eines Blocks der aktiven Kette -- begrenzt (siehe oben). */
+  private baumAusMarke(hash: Uint8Array, hoehe: number):
+    { baum: BeweisBaum } | { status: number; body: unknown } {
+    const nichtDa = {
+      status: 422,
+      body: {
+        error: 'hoehe_nicht_verfuegbar',
+        detail: `Beweise gibt es am Kopf und an Hoehen mit Zustandsmarke (Vielfache von ${SNAPSHOT_INTERVAL}).`,
+        snapshotInterval: SNAPSHOT_INTERVAL,
+        tipHeight: this.t.chain.tip()?.height ?? -1,
+      },
+    };
+    if (hoehe % SNAPSHOT_INTERVAL !== 0) return nichtDa;
+
+    /*
+      Reihenfolge:
+       1. Ohne Laden pruefen (ChainStore.snapshotKopf: Hoehe und
+          Kontenzahl, von SQLite gezaehlt): Gibt es die Marke, ist sie ein
+          Konten-Array, ist sie klein genug? Sonst 422 -- unabhaengig von
+          der Drosselung. Zu grosse Marken werden gemerkt; eine fuer gut
+          befundene Pruefung ebenso (markenKopf), damit gedrosselte
+          Wiederholungen nicht jedes Mal zaehlen lassen.
+       2. Erst dann die Drosselung: 503 nur, wenn wirklich gebaut wuerde.
+       3. Der Zeitstempel wird erst nach einem erfolgreichen Bau gesetzt.
+    */
+    const hashHex = toHex(hash);
+    const maxKonten = this.t.beweisMarkeMaxKonten ?? BEWEIS_MARKE_MAX_KONTEN;
+    const zuGross = { status: 422, body: { error: 'hoehe_nicht_verfuegbar', detail: 'Zustandsmarke zu gross.' } };
+    if (this.zuGrosseMarken.has(hashHex)) return zuGross;
+    let kopf = this.markenKopf.get(hashHex) ?? null;
+    if (!kopf) {
+      kopf = this.t.store.snapshotKopf(hash);
+      if (!kopf || kopf.height !== hoehe) return nichtDa;
+      if (kopf.konten > maxKonten) {
+        this.zuGrosseMarken.add(hashHex);
+        return zuGross;
+      }
+      this.markenKopf.set(hashHex, kopf);
+      while (this.markenKopf.size > BEWEIS_MARKEN_KOPF_MERKEN) {
+        this.markenKopf.delete(this.markenKopf.keys().next().value!);
+      }
+    }
+
+    const jetzt = (this.t.jetzt ?? Date.now)();
+    const abstand = this.t.beweisBauAbstandMs ?? BEWEIS_BAU_ABSTAND_MS;
+    if (jetzt - this.letzterMarkenBau < abstand) {
+      return { status: 503, body: { error: 'beschaeftigt', retryAfterMs: abstand - (jetzt - this.letzterMarkenBau) } };
+    }
+
+    let marke: ReturnType<ChainStore['getSnapshot']>;
+    try { marke = this.t.store.getSnapshot(hash); } catch { marke = null; }
+    if (!marke || marke.height !== hoehe) { this.markenKopf.delete(hashHex); return nichtDa; }
+    if (marke.accounts.length > maxKonten) {          // zwischen den Abfragen ersetzt
+      this.markenKopf.delete(hashHex);
+      this.zuGrosseMarken.add(hashHex);
+      return zuGross;
+    }
+
+    const baum = BeweisBaum.aus(marke.accounts);
+    this.letzterMarkenBau = jetzt;
+    this.markenBaeume.set(hashHex, baum);
+    while (this.markenBaeume.size > BEWEIS_MARKEN_MERKEN) {
+      this.markenBaeume.delete(this.markenBaeume.keys().next().value!);
+    }
+    return { baum };
   }
 
   // ------------------------------------------------------------ Kennzahlen

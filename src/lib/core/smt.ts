@@ -140,7 +140,19 @@ function bitIn(feld: Uint8Array, o: number, d: number): number {
   return (feld[o + (d >> 3)] >> (7 - (d & 7))) & 1;
 }
 
+export interface SmtBaumOptionen {
+  /**
+   * Werte der Blaetter aufbewahren -- noetig fuer beweis(). Vorgabe: nein.
+   * Der Baum des Konsenswegs (state.ts) braucht sie nicht und haelt sie
+   * nicht; ein Beweisbaum (ReadApi) schaltet sie ein.
+   */
+  werteBehalten?: boolean;
+}
+
 export class SmtBaum {
+  private readonly werteBehalten: boolean;
+  /** Wert je Blattzeile, nur bei werteBehalten. */
+  private werte: (Uint8Array | undefined)[] = [];
   private kap = 0;
   private hoch = 0;                         // hoechste je benutzte Zeile + 1
   private frei: number[] = [];
@@ -154,6 +166,10 @@ export class SmtBaum {
   private wurzelZeile = KEIN;
   private zahl = 0;
 
+  constructor(o: SmtBaumOptionen = {}) {
+    this.werteBehalten = o.werteBehalten === true;
+  }
+
   /** Wie viele Eintraege im Baum stehen. */
   get size(): number { return this.zahl; }
 
@@ -164,6 +180,7 @@ export class SmtBaum {
 
     if (this.wurzelZeile === KEIN) {
       this.wurzelZeile = this.neuesBlatt(key, blattHash);
+      if (this.werteBehalten) this.werte[this.wurzelZeile] = value.slice();
       this.zahl = 1;
       return;
     }
@@ -176,12 +193,14 @@ export class SmtBaum {
     if (c < 0) {
       // Derselbe Schluessel: Blatt-Hash ersetzen, Pfad als geaendert markieren.
       this.hashFeld.set(blattHash, n * 32);
+      if (this.werteBehalten) this.werte[n] = value.slice();
       this.markierePfad(key);
       return;
     }
 
     // Neuer Schluessel: dort einfuegen, wo das Trennbit c in den Pfad passt.
     const blatt = this.neuesBlatt(key, blattHash);
+    if (this.werteBehalten) this.werte[blatt] = value.slice();
     let eltern = KEIN, linksVomEltern = false;
     let k = this.wurzelZeile;
     while (!(this.art[k] & BLATT) && this.bit[k] < c) {
@@ -230,6 +249,51 @@ export class SmtBaum {
   wurzel(): Uint8Array {
     if (this.wurzelZeile === KEIN) return SMT_EMPTY;
     return this.hashIn(this.wurzelZeile, 0).slice();
+  }
+
+  /**
+   * Beweis fuer `key` gegen wurzel(): Einschluss, wenn es den Schluessel
+   * gibt, sonst Nichteinschluss. Format und Pruefung: verifySmtProof unten.
+   * Nur mit werteBehalten -- ein Blatt am Ende braucht seinen Wert.
+   *
+   * Der Weg folgt hash(d, S) aus 5.2 Bit fuer Bit: Huellen-Tiefen geben
+   * EMPTY als Geschwister, die Trenntiefe eines inneren Knotens den Hash der
+   * anderen Seite, und das Ende ist das kompaktierte Blatt oder EMPTY.
+   */
+  proof(key: Uint8Array): SmtProof {
+    if (!this.werteBehalten) throw new Error('SmtBaum: Beweise brauchen werteBehalten');
+    if (!(key instanceof Uint8Array) || key.length !== 32) throw new Error('Schluessel im Zustandsbaum muss 32 Byte haben');
+    const siblings: Uint8Array[] = [];
+    if (this.wurzelZeile === KEIN) return { siblings, terminal: { type: 'empty' } };
+
+    let n = this.wurzelZeile;
+    let d = 0;
+    for (;;) {
+      if (this.art[n] & BLATT) {
+        const wert = this.werte[n];
+        if (!wert) throw new Error('SmtBaum: Blatt ohne Wert');
+        return {
+          siblings,
+          terminal: { type: 'leaf', key: this.zweit.slice(n * 32, n * 32 + 32), value: wert.slice() },
+        };
+      }
+      const b = this.bit[n];
+      // Huelle: Tiefen d .. b-1, alle Blaetter unter n gehen dieselbe Richtung.
+      const probe = this.blattUnter(n) * 32;
+      for (let t = d; t < b; t++) {
+        if (bitIn(key, 0, t) === bitIn(this.zweit, probe, t)) {
+          siblings.push(SMT_EMPTY.slice());
+        } else {
+          // Hier weicht `key` ab: Seine Seite ist leer, die andere ist n.
+          siblings.push(this.hashIn(n, t + 1).slice());
+          return { siblings, terminal: { type: 'empty' } };
+        }
+      }
+      const links = bitIn(key, 0, b) === 0;
+      siblings.push(this.hashIn(links ? this.rechts[n] : this.links[n], b + 1).slice());
+      n = links ? this.links[n] : this.rechts[n];
+      d = b + 1;
+    }
   }
 
   // ---------------------------------------------------------------- intern
@@ -296,6 +360,7 @@ export class SmtBaum {
 
   private gibFrei(n: number): void {
     this.art[n] = 0;
+    if (this.werteBehalten) this.werte[n] = undefined;
     this.frei.push(n);
   }
 
@@ -312,4 +377,206 @@ export class SmtBaum {
     this.zweit = gross(this.zweit, new Uint8Array(kap * 32));
     this.kap = kap;
   }
+}
+
+// ----------------------------------------------------------------- Beweise
+
+/*
+  Beweis fuer einen Schluessel gegen eine Wurzel (SPV, Phase 1).
+  Vollstaendige Beschreibung mit Kodierung: docs/SPV_PROOFS.md.
+
+  siblings[d] ist der Hash der ANDEREN Seite in Tiefe d, von der Wurzel
+  (d = 0) abwaerts; D = siblings.length ist die Tiefe des Endes. Das Ende
+  ist hash(D, S_D) auf dem Pfad des Schluessels:
+
+    { type: 'empty' }                -> EMPTY        (Nichteinschluss)
+    { type: 'leaf', key, value }     -> smtLeaf(key, value)
+                                        key = gesuchter Schluessel: Einschluss
+                                        key != gesuchter Schluessel: Nichteinschluss
+
+  Nachrechnen: h = Ende; fuer d = D-1 .. 0:
+    Bit d des GESUCHTEN Schluessels 0 -> h = smtNode(h, siblings[d])
+                                    1 -> h = smtNode(siblings[d], h)
+  und h muss die Wurzel sein. Bits MSB zuerst (Bit 0 = 0x80 von Byte 0).
+
+  Ein Beweis hat genau EINE gueltige Form. Abgelehnt wird darum auch,
+  was im Baum nach 5.2 nie vorkommt:
+   - D > 256, Geschwister nicht 32 Byte, unbekannte Felder oder Arten;
+   - siblings[D-1] = EMPTY (dann waere S_{D-1} hoechstens ein Eintrag und
+     nach der Kompaktierung selbst das Ende -- nie node(x, EMPTY));
+   - 'empty' in Tiefe 256 (dort koennen nicht zwei Eintraege daneben stehen);
+   - ein Blatt, dessen Schluessel die ersten D Bits nicht mit dem gesuchten
+     teilt (es stuende nicht auf diesem Pfad);
+   - ein Wert, dessen Laenge nicht der erwarteten entspricht.
+  Leerer Baum: Wurzel EMPTY, D = 0, Ende 'empty'.
+*/
+
+export const SMT_PROOF_MAX_DEPTH = 256;
+/** Obergrenze fuer Werte, wenn keine feste Laenge verlangt wird. */
+export const SMT_PROOF_MAX_VALUE = 1024;
+
+export type SmtProofTerminal =
+  | { type: 'empty' }
+  | { type: 'leaf'; key: Uint8Array; value: Uint8Array };
+
+export interface SmtProof {
+  siblings: Uint8Array[];
+  terminal: SmtProofTerminal;
+}
+
+export type SmtProofCheck =
+  | { ok: true; included: true; value: Uint8Array }
+  | { ok: true; included: false }
+  | { ok: false; reason: string };
+
+function ist32(x: unknown): x is Uint8Array {
+  return x instanceof Uint8Array && x.length === 32;
+}
+
+function istLeer(h: Uint8Array): boolean {
+  for (let i = 0; i < 32; i++) if (h[i] !== 0) return false;
+  return true;
+}
+
+function gleich(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let x = 0;
+  for (let i = 0; i < a.length; i++) x |= a[i] ^ b[i];
+  return x === 0;
+}
+
+function nurFelder(o: object, erlaubt: string[]): boolean {
+  return Object.keys(o).every(k => erlaubt.includes(k));
+}
+
+/**
+ * Einen Beweis pruefen. Wirft nie -- jede Abweichung ist { ok: false }.
+ * `valueLength`: feste Laenge des Werts (Konten: 81, ACCOUNT_RECORD_V1).
+ */
+export function verifySmtProof(
+  root: unknown, key: unknown, proof: unknown, opts: { valueLength?: number } = {},
+): SmtProofCheck {
+  try {
+    return pruefeBeweis(root, key, proof, opts.valueLength);
+  } catch {
+    return { ok: false, reason: 'unlesbar' };
+  }
+}
+
+function pruefeBeweis(root: unknown, key: unknown, proof: unknown, valueLength: number | undefined): SmtProofCheck {
+  const nein = (reason: string): SmtProofCheck => ({ ok: false, reason });
+  if (!ist32(root)) return nein('wurzel');
+  if (!ist32(key)) return nein('schluessel');
+  if (typeof proof !== 'object' || proof === null || Array.isArray(proof)) return nein('form');
+  if (!nurFelder(proof, ['siblings', 'terminal'])) return nein('felder');
+  const { siblings, terminal } = proof as { siblings: unknown; terminal: unknown };
+  if (!Array.isArray(siblings)) return nein('siblings');
+  const D = siblings.length;
+  if (D > SMT_PROOF_MAX_DEPTH) return nein('zu_tief');
+  for (let i = 0; i < D; i++) if (!ist32(siblings[i])) return nein('sibling_form');
+  if (D > 0 && istLeer(siblings[D - 1] as Uint8Array)) return nein('nicht_kanonisch');
+
+  if (typeof terminal !== 'object' || terminal === null || Array.isArray(terminal)) return nein('terminal');
+  const art = (terminal as { type?: unknown }).type;
+  let h: Uint8Array;
+  let ergebnis: SmtProofCheck;
+  if (art === 'empty') {
+    if (!nurFelder(terminal, ['type'])) return nein('felder');
+    if (D === SMT_PROOF_MAX_DEPTH) return nein('nicht_kanonisch');
+    h = SMT_EMPTY;
+    ergebnis = { ok: true, included: false };
+  } else if (art === 'leaf') {
+    if (!nurFelder(terminal, ['type', 'key', 'value'])) return nein('felder');
+    const t = terminal as { key: unknown; value: unknown };
+    if (!ist32(t.key)) return nein('blatt_schluessel');
+    if (!(t.value instanceof Uint8Array)) return nein('blatt_wert');
+    if (valueLength !== undefined ? t.value.length !== valueLength : t.value.length > SMT_PROOF_MAX_VALUE) {
+      return nein('blatt_wert_laenge');
+    }
+    for (let d = 0; d < D; d++) if (bit(t.key, d) !== bit(key, d)) return nein('blatt_abseits');
+    h = smtLeaf(t.key, t.value);
+    ergebnis = gleich(t.key, key)
+      ? { ok: true, included: true, value: t.value.slice() }
+      : { ok: true, included: false };
+  } else {
+    return nein('terminal_art');
+  }
+
+  for (let d = D - 1; d >= 0; d--) {
+    const s = siblings[d] as Uint8Array;
+    h = bit(key, d) === 0 ? smtNode(h, s) : smtNode(s, h);
+  }
+  return gleich(h, root) ? ergebnis : nein('wurzel_falsch');
+}
+
+// --------------------------------------------------------- JSON-Kodierung
+
+/*
+  JSON-Form (Leseschnittstelle, Kotlin). Hex in Kleinbuchstaben, zwei
+  Zeichen je Byte, Bytes in Speicherreihenfolge (keine Umkehrung):
+
+    { "siblings": ["<64 hex>", ...],
+      "terminal": { "type": "empty" }
+                | { "type": "leaf", "key": "<64 hex>", "value": "<hex>" } }
+
+  smtProofFromJson ist streng: Grossbuchstaben, ungerade Laenge, fremde
+  Felder oder falsche Typen -> null. Gerechnet wird danach mit verifySmtProof.
+*/
+
+export interface SmtProofJson {
+  siblings: string[];
+  terminal: { type: 'empty' } | { type: 'leaf'; key: string; value: string };
+}
+
+const HEXZEICHEN = '0123456789abcdef';
+
+function hexAus(b: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < b.length; i++) s += HEXZEICHEN[b[i] >> 4] + HEXZEICHEN[b[i] & 15];
+  return s;
+}
+
+/** Strenges Hex (nur 0-9a-f, gerade Laenge, optional feste Bytezahl) -> Bytes, sonst null. */
+export function strictHex(s: unknown, bytes?: number): Uint8Array | null {
+  if (typeof s !== 'string' || s.length % 2 !== 0 || !/^[0-9a-f]*$/.test(s)) return null;
+  if (bytes !== undefined && s.length !== bytes * 2) return null;
+  const out = new Uint8Array(s.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(s.slice(2 * i, 2 * i + 2), 16);
+  return out;
+}
+
+export function smtProofToJson(p: SmtProof): SmtProofJson {
+  return {
+    siblings: p.siblings.map(hexAus),
+    terminal: p.terminal.type === 'empty'
+      ? { type: 'empty' }
+      : { type: 'leaf', key: hexAus(p.terminal.key), value: hexAus(p.terminal.value) },
+  };
+}
+
+export function smtProofFromJson(j: unknown): SmtProof | null {
+  if (typeof j !== 'object' || j === null || Array.isArray(j)) return null;
+  if (!nurFelder(j, ['siblings', 'terminal'])) return null;
+  const { siblings, terminal } = j as { siblings: unknown; terminal: unknown };
+  if (!Array.isArray(siblings) || siblings.length > SMT_PROOF_MAX_DEPTH) return null;
+  const sib: Uint8Array[] = [];
+  for (const s of siblings) {
+    const b = strictHex(s, 32);
+    if (!b) return null;
+    sib.push(b);
+  }
+  if (typeof terminal !== 'object' || terminal === null || Array.isArray(terminal)) return null;
+  const t = terminal as Record<string, unknown>;
+  if (t.type === 'empty') {
+    if (!nurFelder(t, ['type'])) return null;
+    return { siblings: sib, terminal: { type: 'empty' } };
+  }
+  if (t.type === 'leaf') {
+    if (!nurFelder(t, ['type', 'key', 'value'])) return null;
+    const key = strictHex(t.key, 32);
+    const value = strictHex(t.value);
+    if (!key || !value || value.length > SMT_PROOF_MAX_VALUE) return null;
+    return { siblings: sib, terminal: { type: 'leaf', key, value } };
+  }
+  return null;
 }
