@@ -129,6 +129,8 @@ interface Optionen {
   absender: 'proxy' | 'socket' | null;
   /** Begrenzung der Mining-Anfragen (--mining-limits on|off). Vorgabe: an. */
   miningGrenzen: boolean;
+  /** Begrenzung aller anderen Anfragen je Absender (--api-limits on|off). Vorgabe: an. */
+  apiGrenzen: boolean;
   /**
    * Nur mit --regtest: Fassung 6 ab dieser Hoehe statt nie (--v6-height).
    * Fuer den Uebergangstest mit alten und neuen Knoten nebeneinander.
@@ -158,7 +160,7 @@ function argumente(argv: string[]): Optionen {
     bind: '127.0.0.1', port: 8645, regtest: false,
     p2pPort: 8646, seeds: [], keinP2P: false, maxEin: null, maxAus: null, maxEinJeIp: null,
     poolName: '', poolFee: 0, poolAuszahlung: '', poolMax: null, mempoolMb: null,
-    absender: null, miningGrenzen: true, schluessel: './testkonto.json',
+    absender: null, miningGrenzen: true, apiGrenzen: true, schluessel: './testkonto.json',
   };
   for (let i = 0; i < argv.length; i++) {
     const [k, direkt] = argv[i].split('=');
@@ -201,6 +203,15 @@ function argumente(argv: string[]): Optionen {
           process.exit(1);
         }
         o.miningGrenzen = w === 'on';
+        break;
+      }
+      case '--api-limits': {
+        const w = nimm();
+        if (w !== 'on' && w !== 'off') {
+          console.error(`  --api-limits takes "on" or "off", not "${w}".`);
+          process.exit(1);
+        }
+        o.apiGrenzen = w === 'on';
         break;
       }
       case '--v6-height': o.v6Hoehe = nimm(); break;
@@ -842,7 +853,7 @@ async function mine(opt: Optionen, store: ChainStore, chain: ChainManager): Prom
 
   const koordinator = new MiningCoordinator(chain, store, pool, params);
   const server = new MiningServer({ chain, store, pool, mining: koordinator }, {
-    host: opt.bind, port: opt.port, params, absender: opt.absender, grenzen: opt.miningGrenzen,
+    host: opt.bind, port: opt.port, params, absender: opt.absender, grenzen: opt.miningGrenzen, leseGrenzen: opt.apiGrenzen,
   });
   // Weicht ein Job aus der Vorarbeit je vom vollen Blockbau ab, schaltet
   // sich die Vorarbeit ab -- und das gehoert ins Protokoll.
@@ -1384,6 +1395,7 @@ const HILFE = () => `
    ${cyan('    --port <n>        ')} port ${grau('(default: 8645)')}
    ${cyan('    --sender-ip <how> ')} limit per sender: proxy (X-Forwarded-For) or socket ${grau('(default: no limits)')}
    ${cyan('    --mining-limits <on|off>')} limit mining requests per session (and per IP with --sender-ip) ${grau('(default: on)')}
+   ${cyan('    --api-limits <on|off>')} limit all other requests per IP, needs --sender-ip ${grau('(default: on)')}
    ${cyan('    --upstream <url>  ')} where found blocks go ${grau('(default: --api)')}
    ${cyan('    --no-upstream     ')} keep found blocks on this node and its peers
    ${cyan('    --mempool-mb <n>  ')} mempool limit in MB ${grau('(default: 32, ≈ 190,000 transfers)')}

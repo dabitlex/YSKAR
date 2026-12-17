@@ -304,6 +304,7 @@ ignored without a message.
 | `--pool-max <n>` | chain limit | `mine` | Highest number of addresses in the pool, 1 to 255. The chain limit is 64, or 63 when a fee is set (255 and 254 from consensus revision 6); a larger value never exceeds it |
 | `--mempool-mb <n>` | 32 | `mine` | Limit of the mempool in MB of serialized transactions, 1 to 4096. When it is full, a higher fee per byte evicts the cheapest (see [The mempool](#the-mempool)) |
 | `--sender-ip <proxy\|socket>` | none | `mine` | Recognize the sender of mining requests and apply the per-sender session limits. `proxy`: the last entry of `X-Forwarded-For`, for a node behind a reverse proxy that sets this header itself (Caddy does). `socket`: the address of the connection, only for a node without a proxy in front. Without this option there are no per-sender limits |
+| `--api-limits <on\|off>` | `on` | `mine` | Limit all requests other than mining per IP: 50 per second with 2,000 at once, and 5 open event streams. Only with `--sender-ip`, because without it the node cannot tell clients apart. See [API.md](API.md#limits-and-errors) |
 | `--mining-limits <on\|off>` | `on` | `mine` | Limit mining requests (since 1.0.1). Per session: `/job` 2 per second with 100 at once, `/share` 50 per second with 2,000 at once. With `--sender-ip` also per IP: new sessions 5 per second with 500 at once, all mining requests 200 per second with 5,000 at once. `off` restores the behaviour before 1.0.1. See [Limits and errors](#limits-and-errors) |
 | `--max-inbound <n>` | `32` | `mine` | Most incoming P2P connections, 1 to 1000 (since 1.0.1) |
 | `--max-outbound <n>` | `8` | `mine` | Most outgoing P2P connections, 1 to 64 (since 1.0.1) |
@@ -445,7 +446,7 @@ The reasons are listed under [The mempool](#the-mempool).
 
 | Method and path | Purpose |
 |---|---|
-| `GET /status` | Node status: `network`, `height`, `bestBlock`, `chainWork`, `difficulty`, `difficultyWert`, `blocksStored`, `tips`, `mempool`, `sessions`, `openJobs`. Since 1.0.1 also (on the `mine` command): `version`, `build` (sha256 of the running program file), `reorgs` (`count`, `deepest`, `last`, `since`), `forks` (`count`, `since`), `miningLimits` (`enabled`, `perSender`, `rejected`) and, with the node network, `p2p` (`inbound`, `outbound`, `maxInbound`, `maxOutbound`, `maxInboundPerIp`, `rejectedPerIp`). The counters start at zero with every start |
+| `GET /status` | Node status: `network`, `height`, `bestBlock`, `chainWork`, `difficulty`, `difficultyWert`, `blocksStored`, `tips`, `mempool`, `sessions`, `openJobs`. Since 1.0.1 also (on the `mine` command): `version`, `build` (sha256 of the running program file), `reorgs` (`count`, `deepest`, `last`, `since`), `forks` (`count`, `since`), `miningLimits` (`enabled`, `perSender`, `rejected`), `events` (`streams`, `rejected`) and, with the node network, `p2p` (`inbound`, `outbound`, `maxInbound`, `maxOutbound`, `maxInboundPerIp`, `rejectedPerIp`). The counters start at zero with every start |
 | `GET /summary` | Key figures of the chain: height, difficulty, hashrate, tip hash, state root, supply, next block reward, mempool size, miners |
 | `GET /blocks?limit=<n>&before=<height>` | Recent blocks of the active chain, newest first. `limit` defaults to 25 and is at most 100 |
 | `GET /blocks/<height>` | One block of the active chain with header, chain work and all transactions |
@@ -454,6 +455,7 @@ The reasons are listed under [The mempool](#the-mempool).
 | `GET /search?q=<text>` | Classifies an address, a height, a block hash or a transaction ID |
 | `GET /fees?fee=<amount>` | Fee estimate from the mempool; see [FEES.md](FEES.md) |
 | `GET /sync?from=<height>&count=<n>` | Raw blocks of the active chain as hex, at most 200 per call. This is what the `sync` command and the observer read |
+| `GET /events?addresses=<a,b,...>` | Event stream (Server-Sent Events): new blocks, reorganizations and, for up to 20 watched addresses, their confirmed transactions. The connection stays open. Format, resuming and limits: [API.md](API.md#events-get-events) |
 
 In `/summary`, `hashrate` is computed from the chain itself: the sum of the difficulties of the
 last 24 blocks times 65,536, divided by the time those blocks took. While the tip is below
@@ -485,6 +487,9 @@ hashrate from the chain are computed once per tip.
 | `/share` per session (`--mining-limits on`) | 50 per second, 2,000 at once |
 | New sessions per IP (`--mining-limits on`, only with `--sender-ip`) | 5 per second, 500 at once |
 | Mining requests per IP (`--mining-limits on`, only with `--sender-ip`) | 200 per second, 5,000 at once |
+| All other requests per IP (`--api-limits on`, only with `--sender-ip`) | 50 per second, 2,000 at once |
+| Open event streams (`/events`) | 500 in all, 5 per IP (only with `--sender-ip`) |
+| Watched addresses per event stream | 20 |
 
 The mining limits were measured, not guessed: a miner with 50 GH/s that submits every hit sends
 at most 133 shares and 7 job requests in its first second, while the share target is still
@@ -498,7 +503,9 @@ behind one address are not limited together, because the narrow limits apply per
 | 404 | `not_found` | Unknown route, block or transaction |
 | 404 | `pool_unavailable` | `GET /pool` on a node without a pool |
 | 409 | `pool_full` | New address for a full pool |
-| 429 | `rate_limited` | Too many `/session` or `/job` requests (`--mining-limits on`). The `Retry-After` header and the `retryAfter` field give the seconds to wait (1 to 60) |
+| 429 | `rate_limited` | Too many `/session` or `/job` requests (`--mining-limits on`), or too many other requests from one IP (`--api-limits on`). The `Retry-After` header and the `retryAfter` field give the seconds to wait (1 to 60) |
+| 400 | `too_many_addresses` | More than 20 addresses on `/events` |
+| 429, 503 | `too_many_streams` | No room for another event stream: 5 per IP (429) or 500 in all (503), with `Retry-After` |
 | 500 | `internal` | An error inside the node. The answer names the request (`where`) but not the error text; the node prints the error in its own log |
 
 `POST /session`, `GET /job`, `POST /share` and `POST /tx` report refusals with HTTP status 200

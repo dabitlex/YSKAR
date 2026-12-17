@@ -44,6 +44,7 @@ import { ReadApi } from './ReadApi.ts';
 import type { PoolCoordinator, MiningModus } from '../../pool/PoolCoordinator.ts';
 import { spiegelKopf } from './spiegelKopf.ts';
 import { Drossel, type Kontingent } from './Drossel.ts';
+import { EreignisStrom, type StromBlock, type StromOptionen } from './EreignisStrom.ts';
 
 /** Angestrebter Abstand zwischen zwei Shares, in Sekunden. */
 const SHARE_ZIEL_SEKUNDEN = 30;
@@ -184,6 +185,13 @@ const GRENZE_SHARE = { rate: 50, vorrat: 2_000 };
 const GRENZE_SITZUNG_IP = { rate: 5, vorrat: 500 };
 /** Alle Mining-Anfragen je IP (nur mit --sender-ip): 200 je Sekunde, 5.000 auf einmal. */
 const GRENZE_GESAMT_IP = { rate: 200, vorrat: 5_000 };
+/**
+ * Alle anderen Anfragen eines Absenders (Lesen, /tx, /events), nur mit
+ * --sender-ip. Grosszuegig: Ein Spiegel oder Explorer hinter EINER Adresse
+ * stellt viele Anfragen fuer viele Nutzer. Gebremst wird, wer den Knoten
+ * flutet -- 50 je Sekunde auf Dauer, 2.000 auf einmal.
+ */
+const GRENZE_LESEN_IP = { rate: 50, vorrat: 2_000 };
 /** So viele Schluessel haelt jede Drossel hoechstens (aelteste fallen heraus). */
 const DROSSEL_SCHLUESSEL = 20_000;
 
@@ -279,6 +287,14 @@ export interface ServerOptionen {
    * kennt nur an und aus).
    */
   grenzen?: boolean | Partial<Record<'job' | 'share' | 'sitzungIp' | 'gesamtIp', Kontingent>>;
+  /**
+   * Begrenzung aller anderen Anfragen je Absender (GRENZE_LESEN_IP),
+   * --api-limits. Vorgabe: an; wirkt nur mit --sender-ip. Ein Objekt
+   * ersetzt den Wert (nur fuer Tests).
+   */
+  leseGrenzen?: boolean | Kontingent;
+  /** Grenzen des Ereignis-Stroms (EreignisStrom.ts); nur fuer Tests. */
+  strom?: Partial<StromOptionen>;
 }
 
 /**
@@ -321,6 +337,10 @@ export class MiningServer {
   private drosseln: {
     job: Drossel; share: Drossel; sitzungIp: Drossel; gesamtIp: Drossel;
   } | null = null;
+  /** Drossel fuer alle anderen Anfragen je Absender; null = aus (--api-limits off). */
+  private leseDrossel: Drossel | null = null;
+  /** GET /events: Meldungen zu neuen Bloecken, Reorgs und Zahlungen. */
+  private strom: EreignisStrom;
 
   /**
    * Name, der in die Coinbase der Pool-Bloecke dieses Knotens kommt.
@@ -587,6 +607,10 @@ export class MiningServer {
         gesamtIp: new Drossel(w.gesamtIp ?? GRENZE_GESAMT_IP, DROSSEL_SCHLUESSEL),
       };
     }
+    if (opt.leseGrenzen !== false) {
+      const k = typeof opt.leseGrenzen === 'object' ? opt.leseGrenzen : GRENZE_LESEN_IP;
+      this.leseDrossel = new Drossel(k, DROSSEL_SCHLUESSEL);
+    }
 
     /*
       Die Leseschnittstelle.
@@ -603,6 +627,18 @@ export class MiningServer {
       miningSessions: () => this.netzSumme().sessions,
       knoten: () => this.netzSumme().knoten,
     });
+
+    this.strom = new EreignisStrom({
+      kopf: () => {
+        const t = this.chain.tip();
+        return t ? { height: t.height, hash: toHex(t.hash) } : null;
+      },
+      hashBei: h => { const b = this.store.mainAt(h); return b ? toHex(b.hash) : null; },
+      block: h => {
+        const r = this.lesen.block(h);
+        return r.status === 200 ? r.body as unknown as StromBlock : null;
+      },
+    }, opt.strom);
   }
 
   listen(host = '127.0.0.1', port = 8645): Promise<void> {
@@ -611,11 +647,12 @@ export class MiningServer {
     this.lesen.vorbereiten();
     return new Promise((auf, ab) => {
       this.server.once('error', ab);
-      this.server.listen(port, host, () => auf());
+      this.server.listen(port, host, () => { this.strom.start(); auf(); });
     });
   }
 
   close(): Promise<void> {
+    this.strom.stop();
     return new Promise(auf => {
       this.server.close(() => auf());
       // Eine halb gesendete Anfrage hielte das Schliessen sonst minutenlang auf.
@@ -731,6 +768,22 @@ export class MiningServer {
           return this.zuViele(res, d.job.wartezeit(id));
         }
       }
+    }
+
+    /*
+      Alle anderen Anfragen je Absender -- nur, wenn er bekannt ist
+      (--sender-ip). Mining hat oben seine eigenen, engeren Grenzen.
+    */
+    if (!mining && this.leseDrossel) {
+      const ip = this.absenderVon(req);
+      if (ip !== null && !this.leseDrossel.erlaubt(ip)) {
+        return this.zuViele(res, this.leseDrossel.wartezeit(ip), 'Too many requests from this client');
+      }
+    }
+
+    // Der Ereignis-Strom antwortet selbst und bleibt offen (docs/API.md).
+    if (req.method === 'GET' && pfad === '/events') {
+      return this.strom.verbinde(req, res, this.absenderVon(req), url.searchParams);
     }
 
     try {
@@ -851,11 +904,11 @@ export class MiningServer {
    * (Android nach 5 bis 60 s, Kommandozeile ueber die Neuanmeldung, Node
    * Core nach 10 s). Eine neue Behandlung braucht keiner.
    */
-  private zuViele(res: ServerResponse, sekunden: number): void {
+  private zuViele(res: ServerResponse, sekunden: number, wer = 'Too many requests from this miner'): void {
     const warten = Math.min(60, Math.max(1, sekunden));
     this.json(res, {
       error: 'rate_limited',
-      detail: `Too many requests from this miner -- please wait ${warten} s.`,
+      detail: `${wer} -- please wait ${warten} s.`,
       retryAfter: warten,
     }, 429, { 'retry-after': String(warten) });
   }
@@ -1488,6 +1541,7 @@ export class MiningServer {
     catch (e) { this.onFehler?.('status extras', e as Error); }
     return {
       ...zusatz,
+      events: { streams: this.strom.verbindungen(), rejected: this.strom.abgewiesen },
       network: this.params.network,
       height: tip?.height ?? null,
       bestBlock: tip ? toHex(tip.hash) : null,
