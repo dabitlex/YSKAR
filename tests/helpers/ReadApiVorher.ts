@@ -358,14 +358,16 @@ export class ReadApiVorher {
       if (!b) continue;
       const block = deserializeBlock(b.body);
 
-      for (const t of block.txs) {
+      // Einzige Aenderung gegenueber dem alten Stand: idx (Stelle im Block),
+      // damit der Vergleich in kettenindex.test.ts auch die Stelle prueft.
+      for (const [stelle, t] of block.txs.entries()) {
         if (t.type === TX_COINBASE) {
           const meiner = t.outputs.find(o => toHex(o.to) === key);
           if (!meiner) continue;
           if (t.outputs.length === 1) gefunden++; else poolAnteile++;
           if (verlauf.length >= 40) continue;
           verlauf.push({
-            txid: toHex(txid(t)), height: h, timestamp: String(b.blockTime),
+            txid: toHex(txid(t)), height: h, idx: stelle, timestamp: String(b.blockTime),
             kind: t.outputs.length === 1 ? 'reward' : 'pool',
             counterparty: null,
             amount: meiner.amount.toString(), fee: '0', memo: toHex(t.extra),
@@ -378,7 +380,7 @@ export class ReadApiVorher {
         if (!ein && !aus) continue;
         if (verlauf.length >= 40) continue;
         verlauf.push({
-          txid: toHex(txid(t)), height: h, timestamp: String(b.blockTime),
+          txid: toHex(txid(t)), height: h, idx: stelle, timestamp: String(b.blockTime),
           kind: ein ? 'in' : 'out',
           counterparty: encodeAddress(ein ? t.from : t.to),
           amount: t.amount.toString(), fee: t.fee.toString(), memo: toHex(t.memo),

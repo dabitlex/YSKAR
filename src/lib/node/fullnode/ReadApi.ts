@@ -814,6 +814,12 @@ export class ReadApi {
       else if (art === ART_POOL) poolAnteile++;
     }
 
+    /*
+      idx ist die Stelle der Transaktion im Block -- dieselbe Zahl wie
+      transactions.idx im Spiegel. Die Wallet erkennt einen Eintrag an
+      (txid, idx, Art); ohne idx hielte sie Eintraege vom Knoten und vom
+      Spiegel fuer verschiedene und meldete Bekanntes als neu.
+    */
     let oben = eintraege.length;
     while (oben > unten && verlauf.length < 40) {
       const h = hoeheVon(eintraege[oben - 1]);
@@ -827,7 +833,7 @@ export class ReadApi {
           if (t.type === TX_COINBASE) {
             const meiner = t.outputs.find(o => toHex(o.to) === key)!;
             verlauf.push({
-              txid: toHex(txid(t)), height: h, timestamp: String(b.blockTime),
+              txid: toHex(txid(t)), height: h, idx: stelleVon(eintraege[i]), timestamp: String(b.blockTime),
               kind: t.outputs.length === 1 ? 'reward' : 'pool',
               counterparty: null,
               amount: meiner.amount.toString(), fee: '0', memo: toHex(t.extra),
@@ -845,7 +851,7 @@ export class ReadApi {
           for (const o of meine) eingang += o.amount;
           const einziger = spendOutputs(t).length === 1 ? spendOutputs(t)[0].to : null;
           verlauf.push({
-            txid: toHex(txid(t)), height: h, timestamp: String(b.blockTime),
+            txid: toHex(txid(t)), height: h, idx: stelleVon(eintraege[i]), timestamp: String(b.blockTime),
             kind: ein ? 'in' : 'out',
             counterparty: ein ? encodeAddress(absender) : einziger ? encodeAddress(einziger) : null,
             amount: (ein ? eingang : spendAmount(t)).toString(), fee: t.fee.toString(), memo: toHex(t.memo),

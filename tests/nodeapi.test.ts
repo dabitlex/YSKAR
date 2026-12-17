@@ -114,6 +114,18 @@ test('account liefert Guthaben und Verlauf', () => {
   store.close();
 });
 
+test('Jeder Verlaufseintrag nennt seine Stelle im Block (idx wie im Spiegel)', () => {
+  const { lesen, store } = api();
+  const r = lesen.account(encodeAddress(MINER_A)) as { body: { history: { idx: unknown; kind: string }[] } };
+  assert.ok(r.body.history.length > 0);
+  for (const e of r.body.history) {
+    assert.equal(typeof e.idx, 'number');
+    // Eine Belohnung steht als Coinbase immer an erster Stelle.
+    if (e.kind === 'reward') assert.equal(e.idx, 0);
+  }
+  store.close();
+});
+
 test('Die Suchtiefe wird ehrlich mitgeliefert', () => {
   // Sonst hält jemand einen abgeschnittenen Verlauf für vollständig.
   const { lesen, store } = api();
